@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openCollection } from '../src/store.mjs';
-import { syncAnki, syncPalace, frenchBookId, visitImports } from '../src/integrations.mjs';
+import { syncAnki, syncPalace, frenchBookId, visitImports, palaceEntryId } from '../src/integrations.mjs';
 
 const phrase = { french: 'Ça marche', meaning: 'That works', source: {title:'Conversation',line:'Oui, ça marche.',at:0} };
 
@@ -52,7 +52,7 @@ test('Palace collection uses Library book and linked quotes, skips own published
  const db=openCollection(':memory:');const entry=db.save(phrase);
  await syncPalace(entry,api);
  assert.equal(values.get(frenchBookId).kind,'book');
- assert.equal(values.get(entry.id).bookId,frenchBookId);
+ assert.equal(values.get(palaceEntryId(entry)).bookId,frenchBookId);
  const ids=[];await visitImports(api,async(e)=>ids.push(e.id));
  assert.deepEqual([...new Set(ids)],['1']);db.close();
 });

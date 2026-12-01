@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-export const frenchBookId='56dbf542-9838-4fd8-87c7-94e3a18ba77a';
+export const frenchBookId='019afe8d-e000-7cc0-87c7-94e3a18ba77a';
+// Keep the local/Anki identity stable and expose a sortable UUIDv7 to Noctis.
+export function palaceEntryId(entry) {
+  const stamp=Date.parse(entry.createdAt).toString(16).padStart(12,'0');
+  const suffix=entry.id.slice(14);
+  return stamp.slice(0,8)+'-'+stamp.slice(8)+'-7'+suffix.slice(1);
+}
 const model='Palace French v1';
 const fields=['PalaceId','French','Meaning','Prompt','Context','Examples'];
 const escape=value=>String(value??'').replace(/[&<>"']/gu,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,7 +62,8 @@ export async function syncPalace(entry,api) {
   const book=await read(frenchBookId);
   if(!book)await savePalace(api,frenchBookId,{...baseContents,kind:'book',title:'French',body:'Expressions from conversations and subtitles.',tags:['french',managed]});
   else if(book.kind!=='book'||book.archived)throw new Error('French collection book is archived or unavailable.');
-  const current=await read(entry.id);
+  const remoteId=palaceEntryId(entry);
+  const current=await read(remoteId);
   const body=[entry.meaning,entry.context,...entry.variants,'',...entry.examples.map(e=>[e.line,e.title,e.at!=null?e.at+'s':'',e.url].filter(Boolean).join(' · '))].filter(Boolean).join('\n');
   const contents={...baseContents,kind:'quote',bookId:frenchBookId,title:entry.french.slice(0,200),body,tags:['french',managed]};
   if(current){
@@ -66,7 +73,7 @@ export async function syncPalace(entry,api) {
     if(same)return current.contentHash;
     if(!ref||ref!==current.contentHash)throw new Error('This entry was edited in the Palace. Its local version has been preserved.');
   }
-  return (await savePalace(api,entry.id,contents,current?.contentHash)).contentHash;
+  return (await savePalace(api,remoteId,contents,current?.contentHash)).contentHash;
 }
 export async function visitImports(api,visit) {
   for(const query of ['kind=thought&query=french','bookId='+frenchBookId]) {
