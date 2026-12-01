@@ -1,0 +1,75 @@
+import { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
+
+export class InputError extends Error {}
+
+export function clean(value, limit = 2000) {
+  return typeof value === 'string' ? value.normalize('NFC').trim().slice(0, limit) : '';
+}
+export function key(value) {
+  return clean(value).toLocaleLowerCase('fr').replace(/[’‘]/gu, "'").replace(/\s+/gu, ' ').replace(/[.!?…]+$/u, '').trim();
+}
+function sourceOf(source, french) {
+  const src = source ?? {};
+  let url = '';
+  try {
+    const parsed = new URL(src.url);
+    if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password) url = parsed.href.slice(0, 3000);
+  } catch {}
+  return { title: clean(src.title, 250) || 'Phrase capture', line: clean(src.line) || french,
+    url, at: Number.isFinite(src.at) && src.at >= 0 ? Math.round(src.at * 1000) / 1000 : null };
+}
+
+const pending = () => ({status:'pending',ref:'',error:''});
+export function openCollection(path) {
+  const db = new DatabaseSync(path);
+  db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
+    CREATE TABLE IF NOT EXISTS phrases (id TEXT PRIMARY KEY, identity TEXT UNIQUE NOT NULL, data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS imports (id TEXT PRIMARY KEY, hash TEXT NOT NULL, issues TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY,value TEXT NOT NULL);`);
+  const byId = db.prepare('SELECT data FROM phrases WHERE id=?');
+  const byIdentity = db.prepare('SELECT data FROM phrases WHERE identity=?');
+  const decode = row => row ? JSON.parse(row.data) : null;
+  const update = e => db.prepare('UPDATE phrases SET data=? WHERE id=?').run(JSON.stringify(e),e.id);
+  const store = {
+    get(id) { return decode(byId.get(id)); },
+    list() { return db.prepare('SELECT data FROM phrases ORDER BY rowid DESC').all().map(decode); },
+    matching(text) {return store.list().filter(e => key(e.french)===key(text));},
+    save(input) {
+      const french = clean(input.french), meaning = clean(input.meaning);
+      if (!key(french) || !key(meaning)) throw new InputError('Include the French and its meaning.');
+      const identity = JSON.stringify([key(french), key(meaning)]);
+      const source = sourceOf(input.source,french);
+      const previous = decode(byIdentity.get(identity));
+      if (previous) {
+        if (previous.examples.some(e => JSON.stringify(e)===JSON.stringify(source))) return previous;
+        previous.examples.push(source);
+        previous.version++;
+        for (const target of ['anki','palace']) previous.sync[target].status='pending';
+        update(previous);
+        return previous;
+      }
+      const entry = { id:randomUUID(), french, meaning, prompt:clean(input.prompt) || meaning,
+        context:clean(input.context), variants:Array.isArray(input.variants)?input.variants.map(x=>clean(x,250)).filter(Boolean).slice(0,12):[],
+        scope: input.scope==='line'?'line':'expression', examples:[source], createdAt:new Date().toISOString(), version:1,
+        sync:{anki:pending(),palace:pending()} };
+      db.prepare('INSERT INTO phrases VALUES (?,?,?)').run(entry.id,identity,JSON.stringify(entry));
+      return entry;
+    },
+    mark(snapshot,target,status,error='',ref='') {
+      const current=store.get(snapshot.id);
+      if (!current) return;
+      current.sync[target]={status:current.version===snapshot.version?status:'pending', error:clean(error,300),ref:ref||current.sync[target].ref};
+      update(current);
+    },
+    token() {
+      db.prepare('INSERT OR IGNORE INTO settings VALUES (?,?)').run('extensionToken',randomUUID()+randomUUID());
+      return db.prepare('SELECT value FROM settings WHERE key=?').get('extensionToken').value;
+    },
+    imported(id,hash) {return db.prepare('SELECT hash FROM imports WHERE id=?').get(id)?.hash===hash;},
+    remember(id,hash,issues) {db.prepare('INSERT OR REPLACE INTO imports VALUES (?,?,?)').run(id,hash,JSON.stringify(issues));},
+    importIssues() {return db.prepare('SELECT id,issues FROM imports WHERE issues != ?').all('[]').map(r=>({id:r.id,issues:JSON.parse(r.issues)}));},
+    close() {db.close();}
+  };
+  return store;
+}
