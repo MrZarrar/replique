@@ -1,11 +1,12 @@
 const catalogue = [
-  ["je te tiens au courant", "I'll keep you posted", "Informal promise to pass on news. For example, Je te tiens au courant ce soir means I'll update you this evening.", ["je vous tiens au courant", "je te tiendrai au courant"]],
+  ["je te tiens au courant", "I'll keep you posted", "Use te with someone you address as tu, and vous for formal or plural address. Je te tiens au courant ce soir means I'll update you this evening.", ["je vous tiens au courant", "je te tiendrai au courant"]],
   ["ça te dit ?", "fancy it?", "A casual invitation. Un café, ça te dit ? means Fancy a coffee?", ["ça vous dit ?"]],
   ["ça te dit de…", "do you feel like…?", "Add an infinitive to suggest an activity. Ça te dit de sortir ? means Do you feel like going out?", ["ça vous dit de…"]],
   ["je m'en occupe", "I'll take care of it", "Offer to handle something already mentioned. En refers back to the task. Tu peux réserver ? Je m'en occupe means Can you book it? I'll take care of it.", ["je vais m'en occuper"]],
   ["j'en ai marre", "I'm fed up", "Informal. Add de before the thing you are tired of."],
   ["ça marche", "that works", "Use it to agree to a plan. For a machine it can mean that it works."],
-  ["laisse tomber", "forget it / let it go", "Informal command to one person. Laissez tomber addresses a group or someone formally."],
+  ["tomber", "to fall", "An infinitive. In laisse tomber, the two words together can mean let it go."],
+  ["laisse tomber", "forget it / let it go", "Informal command to one person. Laissez tomber addresses a group or someone formally.", ["laissez tomber"]],
   ["ça dépend", "it depends", "Add de to say what something depends on."],
   ["à tout à l'heure", "see you later", "Use when you expect to meet again later the same day."],
   ["tant pis", "too bad / never mind", "Use when accepting a disappointing outcome."],
@@ -28,16 +29,51 @@ const catalogue = [
 
 const clean = value => String(value ?? '').trim().replace(/^[«“"]\s*|\s*[»”"]$/gu,'').trim();
 const key = value => clean(value).toLowerCase().normalize('NFC').replace(/[’‘]/gu,"'").replace(/[.!?]+$/u,'').trim();
-const known = new Map(catalogue.map(([fr,...detail])=>[key(fr),detail]));
+const known = new Map();
+for(const [canonical,meaning,context,variants=[]] of catalogue) {
+  const forms=[canonical,...variants];
+  for(const form of forms) {
+    const alternatives=forms.filter(candidate=>candidate!==form);
+    known.set(key(form),[meaning,context,alternatives]);
+  }
+}
+function wordPattern(text) {
+  const escaped=text.replace(/[.*+?^$\x7b\x7d()\x7c[\]\\]/gu,'\\$&')
+    .replace(/['’‘]/gu,"['’‘]").replace(/\s+/gu,'\\s+');
+  return new RegExp('(?<![\\p{L}\\p{M}\\p{N}])'+escaped+'(?![\\p{L}\\p{M}\\p{N}])','giu');
+}
+const phrases=[...known.keys()]
+  .filter(form=>form.includes(' ') && !form.endsWith('…'))
+  .sort((a,b)=>b.length-a.length)
+  .map(form=>({form,pattern:wordPattern(form)}));
 const french = /\b(je|ça|une?|les?|des|est|pas|nous|vous|il|elle|avoir|être|faire|jamais|pour|dans|mon|mais|bien|avec|quand|sur|tout|tomber|bonjour|merci)\b|[àâçéèêëîôùûœ]|\b[cjldnmtqs]['’]/iu;
 const english = /\b(the|that|this|it|never|mind|forget|you|my|your|we|i|he|she|have|need|what|something|to|don't|works|too|let|would|will|do|is|are|how)\b/iu;
 function direction(value) {
   return (known.has(key(value)) ? 5 : 0) + (french.test(value) ? 1 : 0) - (english.test(value) ? 1 : 0);
 }
-export function explainFrench(text, line = '') {
-  const expression = clean(text);
-  const [meaning = '',context = '',variants = []] = known.get(key(expression)) || [];
+function describe(expression,form=key(expression)) {
+  const [meaning = '',context = '',variants = []] = known.get(form) || [];
   return {french:expression, meaning, context, prompt:meaning ? 'How would you say "' + meaning + '" in French?' : '', variants:[...variants]};
+}
+function matchSubtitle(expression,line) {
+  if(!line || !expression) return null;
+  const occurrences=[...line.matchAll(wordPattern(expression))];
+  if(occurrences.length!==1) return null;
+  const selectedStart=occurrences[0].index;
+  const selectedEnd=selectedStart+occurrences[0][0].length;
+  for(const {form,pattern} of phrases) {
+    for(const match of line.matchAll(pattern)) {
+      const start=match.index, end=start+match[0].length;
+      if(start<=selectedStart && end>=selectedEnd && (start<selectedStart || end>selectedEnd)) {
+        return {...describe(match[0],form),start,end};
+      }
+    }
+  }
+  return null;
+}
+export function explainFrench(text,line='') {
+  const expression=clean(text);
+  return {...describe(expression),matchedExpression:matchSubtitle(expression,typeof line==='string'?line:'')};
 }
 export function parseDump(text) {
   const items = [], issues = [];

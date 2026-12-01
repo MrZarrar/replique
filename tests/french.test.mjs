@@ -26,6 +26,25 @@ test('preserves an unfamiliar expression without inventing a meaning', () => {
   assert.deepEqual(parseDump('French: une tournure singulière\nEnglish: an unusual turn of phrase').items.map(x=>x.meaning),['an unusual turn of phrase']);
 });
 
+test('suggests the exact idiom span without assigning its translation to the selected word', () => {
+  const line = 'Alors, Laisse tomber, on trouvera autre chose.';
+  const word = explainFrench('tomber', line);
+  assert.notEqual(word.meaning, 'forget it / let it go');
+  const match = word.matchedExpression;
+  assert.equal(match.french, 'Laisse tomber');
+  assert.equal(line.slice(match.start,match.end),match.french);
+  assert.match(match.meaning,/let it go/);
+  assert.equal(explainFrench('tomber', "Il va tomber, puis je dirai laisse tomber.").matchedExpression,null);
+  assert.equal(explainFrench('tomber', "Laisse tomberait").matchedExpression,null);
+});
+
+test('recognises a directly selected formal variant', () => {
+  const result=explainFrench('Je vous tiens au courant','Je vous tiens au courant demain.');
+  assert.equal(result.meaning,"I'll keep you posted");
+  assert.ok(result.variants.includes('je te tiens au courant'));
+  assert.equal(result.matchedExpression,null);
+});
+
 test('uses idiomatic explanations and flags missing French', () => {
   assert.match(explainFrench("J'en ai marre", '').meaning,/fed up/i);
   assert.equal(parseDump('English: I need a break').items.length,0);
