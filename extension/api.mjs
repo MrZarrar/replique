@@ -1,6 +1,6 @@
 export async function palace(path, body) {
   const { secret } = await chrome.storage.local.get("secret");
-  if (!secret) throw Error("Paste the Palace pairing secret in Settings.");
+  if (!secret) throw Error("Paste the Réplique pairing key in Settings.");
   const response = await fetch("http://127.0.0.1:43117/api/" + path, {
     method: body ? "POST" : "GET",
     headers: {
@@ -16,7 +16,7 @@ export async function palace(path, body) {
     throw Error(
       typeof data.error === "string"
         ? data.error
-        : "Palace returned HTTP " + response.status,
+        : "Réplique returned HTTP " + response.status,
     );
   return data;
 }

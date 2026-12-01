@@ -62,6 +62,10 @@ test("Anki makes two templates and updates the same note on a later encounter", 
     calls.find((x) => x.action === "createModel").params.cardTemplates.length,
     2,
   );
+  assert.equal(
+    calls.find((x) => x.action === "addNote").params.note.deckName,
+    "Réplique",
+  );
   await syncAnki(e, rpc);
   assert.equal(calls.filter((x) => x.action === "addNote").length, 1);
   assert.ok(

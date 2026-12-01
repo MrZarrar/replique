@@ -21,7 +21,7 @@ try {
   await page.goto("chrome://extensions");
   const id = await page
     .locator("extensions-item")
-    .filter({ hasText: "R?plique" })
+    .filter({ hasText: "Réplique" })
     .getAttribute("id");
   assert.ok(id);
   const settings = await context.newPage();
@@ -29,6 +29,8 @@ try {
   const app = await context.newPage();
   await app.goto(service.url);
   await app.getByRole("button", { name: "Pair extension" }).click();
+  // The key is filled after an async session fetch; the dialog opens only then.
+  await app.locator("#pairing[open]").waitFor();
   const pairing = await app.getByLabel("Pairing key").inputValue();
   assert.ok(pairing.length >= 24);
   const forbidden = await fetch(service.url + "/api/entries", {
@@ -49,7 +51,7 @@ try {
   await settings.locator("#status").filter({ hasText: /./ }).waitFor();
   assert.equal(
     await settings.locator("#status").textContent(),
-    "Saved. Palace is reachable.",
+    "Saved. Réplique is reachable.",
   );
   await context.route("http://127.0.0.1:43118/watch", (route) =>
     route.fulfill({
@@ -171,7 +173,7 @@ try {
   });
   await film.bringToFront();
   await popup.locator("#overlay").click();
-  const strip = film.getByRole("main", { name: "Palace study subtitles" });
+  const strip = film.getByRole("main", { name: "Réplique study subtitles" });
   await strip.getByText("marche.", { exact: true }).click();
   await strip
     .getByRole("button", { name: "Study Ça marche", exact: true })
@@ -220,7 +222,7 @@ try {
   );
   assert.equal(await reopened.locator("#entries article").count(), 2);
   console.log(
-    "Chromium and Palace service passed: scoped pairing, expression and line capture, replay, second source and reopened collection.",
+    "Chromium and Réplique service passed: scoped pairing, expression and line capture, replay, second source and reopened collection.",
   );
 } finally {
   await context?.close();

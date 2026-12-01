@@ -16,7 +16,7 @@
     button{font:inherit;color:inherit;background:#29453b;border:1px solid #769889;border-radius:4px;cursor:pointer;padding:3px 8px}
     #words{font:clamp(18px,2vw,29px)/1.5 Georgia,serif;user-select:text;cursor:text} #words span{cursor:pointer} #words span:hover{text-decoration:underline}
     section{margin:6px 0} #back{float:right} label{display:block;margin:5px 0} input,textarea{width:100%;font:inherit} [hidden]{display:none!important}
-  </style><main aria-label="Palace study subtitles"><button id="back" aria-label="Close study subtitles">×</button>
+  </style><main aria-label="Réplique study subtitles"><button id="back" aria-label="Close study subtitles">×</button>
     <div id="words" lang="fr"></div><section><button id="full">Study full line</button> <button id="replay">Replay</button></section>
     <section id="detail" hidden><strong id="term" lang="fr"></strong> <button id="suggestion" hidden></button><label>Meaning<input id="meaning"></label>
     <label>Usage<textarea id="usage" rows="2"></textarea></label><div id="variants"></div>

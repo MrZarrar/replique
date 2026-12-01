@@ -359,7 +359,7 @@ if (
         : null,
   });
   await app.listen(Number(env.PORT || 43117));
-  console.log("R?plique is ready at " + app.url);
+  console.log("Réplique is ready at " + app.url);
   for (const signal of ["SIGINT", "SIGTERM"])
     process.once(signal, () => {
       void app.close();

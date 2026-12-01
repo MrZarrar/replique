@@ -35,7 +35,7 @@ const templates = [
     Back: '{{FrontSide}}<hr id="answer">{{French}}<p>{{Meaning}}</p>{{Examples}}',
   },
 ];
-export async function syncAnki(entry, rpc, deck = "R?plique") {
+export async function syncAnki(entry, rpc, deck = "Réplique") {
   await rpc("createDeck", { deck });
   if (!(await rpc("modelNames", {})).includes(model)) {
     await rpc("createModel", {

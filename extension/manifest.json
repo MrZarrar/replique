@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "R?plique",
+  "name": "Réplique",
   "version": "1.0.0",
   "description": "Capture French subtitles, study an expression and save it to your Palace.",
   "permissions": ["activeTab", "scripting", "storage"],

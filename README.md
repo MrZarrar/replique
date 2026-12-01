@@ -34,7 +34,7 @@ Set only the integrations you want before starting the service. A save is record
 | Integration | Environment variables | What it does |
 | --- | --- | --- |
 | Thought Palace | `PALACE_NOCTIS_URL`, `PALACE_NOCTIS_TOKEN` | Imports phrase dumps and publishes a **French** book with linked expression quotes. The configured core needs Palace write access. |
-| Anki Desktop | `PALACE_ANKI_URL` (normally `http://127.0.0.1:8765`), optional `PALACE_ANKI_KEY`, `PALACE_ANKI_DECK` | Uses the running profile's AnkiConnect v6 endpoint. A note has separate comprehension and production cards. Later examples update the note in place. |
+| Anki Desktop | `PALACE_ANKI_URL` (normally `http://127.0.0.1:8765`), optional `PALACE_ANKI_KEY`, `PALACE_ANKI_DECK` (default `Réplique`) | Uses the running profile's AnkiConnect v6 endpoint. Notes made in an earlier deck stay there and keep updating. A note has separate comprehension and production cards. Later examples update the note in place. |
 | Local tutor | `PALACE_MODEL_URL` (for example `http://127.0.0.1:1234/v1`), `PALACE_MODEL_NAME` | Uses a loaded local chat model supporting JSON responses to explain uncatalogued expressions or interpret rough notes. |
 | Storage | Optional `PALACE_DATA_PATH` | Defaults to `.palace-french/collection.sqlite` in the user's home folder. |
 

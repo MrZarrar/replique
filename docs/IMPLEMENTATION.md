@@ -1,4 +1,4 @@
-# R?plique implementation
+# Réplique implementation
 
 ## Components
 
@@ -40,7 +40,7 @@ Noctis export creates a managed book titled French at the adapter's stable book 
 
 Inbound reconciliation reads paginated French-tagged thoughts and entries linked to the French book. It skips all sensitive, archived and adapter-managed entries. It tracks source entry ID and content hash, records unresolved import issues and skips unchanged sources. Changed content is parsed again; identity matching preserves existing items and adds citations. Imports are additive: remote edits do not delete or replace earlier local expressions. Generic search narrows the thought query; exact tag/book filtering follows locally.
 
-Anki uses the configured [AnkiConnect version 6 API](https://raw.githubusercontent.com/FooSoft/anki-connect/master/README.md). It creates the configured deck and Palace French v1 note type with Understand French and Use French templates. Stable PalaceId identifies the note. Repeated delivery updates note fields, preserving existing Anki cards and review history. Multiple matching notes produce an error. A missing note is added again. Anki reviews are not imported into this database.
+Anki uses the configured [AnkiConnect version 6 API](https://raw.githubusercontent.com/FooSoft/anki-connect/master/README.md). It creates the configured deck (default Réplique) and the Palace French v1 note type with Understand French and Use French templates. Stable PalaceId identifies the note. The note type, the PalaceId field, the `.palace-french` data folder and the Noctis managed tag keep the earlier project name so existing collections and review history stay connected. Repeated delivery updates note fields, preserving existing Anki cards and review history. Multiple matching notes produce an error. A missing note is added again. Anki reviews are not imported into this database.
 
 ## Optional tutor and remaining work
 

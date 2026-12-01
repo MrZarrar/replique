@@ -1,4 +1,4 @@
-name: Check R?plique
+name: Check Réplique
 on: [push, pull_request]
 permissions:
   contents: read

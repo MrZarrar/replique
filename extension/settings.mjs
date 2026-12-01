@@ -19,7 +19,7 @@ document.querySelector("form").onsubmit = async (event) => {
   });
   try {
     await palace("health");
-    el("status").textContent = "Saved. Palace is reachable.";
+    el("status").textContent = "Saved. Réplique is reachable.";
   } catch (error) {
     el("status").textContent = "Settings saved. " + error.message;
   }
