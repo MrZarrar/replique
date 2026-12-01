@@ -154,3 +154,43 @@ test("connections save without exposing secrets, honour the environment, and edi
   });
   assert.equal(r.status, 400);
 });
+
+test("starts Anki when cards are waiting and it is closed, then syncs to AnkiWeb", async (t) => {
+  let open = false,
+    launches = 0;
+  const calls = [];
+  const anki = async (action) => {
+    calls.push(action);
+    if (!open) throw new Error("connection refused");
+    if (action === "modelNames") return ["Palace French v1"];
+    if (action === "findNotes") return [];
+    if (action === "addNote") return 42;
+    return null;
+  };
+  const service = createService({
+    dbPath: ":memory:",
+    anki,
+    translate: async () => ({ meaning: "", alternatives: [] }),
+    launchAnki: () => {
+      launches++;
+      open = true;
+    },
+  });
+  await service.listen(0);
+  t.after(() => service.close());
+  const { token } = await (await fetch(service.url + "/api/session")).json();
+  await fetch(service.url + "/api/entries", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: JSON.stringify({ french: "Ça marche", meaning: "That works" }),
+  });
+  const r = await fetch(service.url + "/api/sync", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+    body: "{}",
+  });
+  const { entries } = await r.json();
+  assert.equal(launches, 1);
+  assert.equal(entries[0].sync.anki.status, "synced");
+  assert.ok(calls.includes("sync"));
+});

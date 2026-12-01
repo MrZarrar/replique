@@ -50,7 +50,7 @@ Subtitle and selection lookups use Google Translate by default, which is fast an
 
 From a French room in Noctis Thought Palace the same model, lookup and deck settings can be changed remotely. Those fields then show **Set in Noctis**, and an environment variable still wins. Réplique publishes its health back to a hidden Palace entry for Noctis.
 
-For Anki, install the add-on and keep the intended desktop profile open. Anki owns the review schedule. [AnkiConnect setup](https://github.com/FooSoft/anki-connect#install-and-run)
+For Anki, install the add-on. When cards are waiting and Anki is closed, Réplique starts it (at most once every five minutes) and syncs to AnkiWeb after adding cards, so AnkiMobile gets them. Set `PALACE_ANKI_PATH` for a non-standard install, or `off` to stop the auto-start. Anki owns the review schedule. [AnkiConnect setup](https://github.com/FooSoft/anki-connect#install-and-run)
 
 To keep the bridge running, run `scripts/install-startup.ps1` once in PowerShell. It starts Réplique minimised when you sign in to Windows. Delete `Réplique.lnk` from `shell:startup` to undo it.
 

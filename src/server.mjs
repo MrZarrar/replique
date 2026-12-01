@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -110,6 +111,7 @@ export function createService({
   translate: translateOverride,
   deck: deckOverride,
   env = {},
+  launchAnki,
 } = {}) {
   if (!dbPath) dbPath = join(homedir(), ".palace-french", "collection.sqlite");
   if (dbPath !== ":memory:") mkdirSync(dirname(dbPath), { recursive: true });
@@ -362,6 +364,31 @@ export function createService({
       /* Health is best effort and must not stall sync. */
     }
   }
+  // Anki only takes cards while it is open, so start it when cards are waiting.
+  // One attempt per five minutes: a profile picker or a missing add-on must not
+  // turn into a loop of new windows.
+  let lastLaunch = 0;
+  async function ensureAnki() {
+    try {
+      await anki("version", {});
+      return true;
+    } catch {}
+    if (!launchAnki || Date.now() - lastLaunch < 5 * 60000) return false;
+    lastLaunch = Date.now();
+    try {
+      launchAnki();
+    } catch {
+      return false;
+    }
+    for (let waited = 0; waited < 60000 && !closed; waited += 2000) {
+      await new Promise((r) => setTimeout(r, 2000));
+      try {
+        await anki("version", {});
+        return true;
+      } catch {}
+    }
+    return false;
+  }
   async function reconcile() {
     lastImportError = "";
     await refreshRemote();
@@ -378,6 +405,9 @@ export function createService({
         lastImportError = e.message;
       }
     if (tutor) await enrichEntries();
+    if (anki && store.list().some((e) => e.sync.anki.status !== "synced"))
+      await ensureAnki();
+    let ankiAdded = 0;
     for (const entry of store.list()) {
       for (const [target, client, send] of [
         ["palace", palace, syncPalace],
@@ -387,11 +417,17 @@ export function createService({
         try {
           const ref = await send(entry, client, deck);
           store.mark(entry, target, "synced", "", String(ref));
+          if (target === "anki") ankiAdded++;
         } catch (error) {
           store.mark(entry, target, "failed", error.message);
         }
       }
     }
+    // Push new cards to AnkiWeb so AnkiMobile has them. Without an AnkiWeb login this fails harmlessly.
+    if (ankiAdded)
+      try {
+        await anki("sync", {});
+      } catch {}
     if (palace) await publishHealth();
   }
   function sync() {
@@ -623,7 +659,23 @@ if (
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   const env = process.env;
-  const app = createService({ dbPath: env.PALACE_DATA_PATH, env });
+  // PALACE_ANKI_PATH points at another Anki install; PALACE_ANKI_PATH=off turns auto-start off.
+  const ankiPath =
+    env.PALACE_ANKI_PATH ||
+    [
+      join(env.LOCALAPPDATA || "", "Programs", "Anki", "anki.exe"),
+      join(env.ProgramFiles || "", "Anki", "anki.exe"),
+    ].find((path) => existsSync(path));
+  const app = createService({
+    dbPath: env.PALACE_DATA_PATH,
+    env,
+    ...(ankiPath && ankiPath !== "off" && existsSync(ankiPath)
+      ? {
+          launchAnki: () =>
+            spawn(ankiPath, [], { detached: true, stdio: "ignore" }).unref(),
+        }
+      : {}),
+  });
   await app.listen(Number(env.PORT || 43117));
   console.log("Réplique is ready at " + app.url);
   for (const signal of ["SIGINT", "SIGTERM"])
