@@ -1,32 +1,25 @@
 # Palace French plan
 
-Build a French collection around Noctis Thought Palace, contextual subtitles and two-way recall. This is the delivery target. Each implemented slice needs its own recorded verification before it is described as delivered.
+Palace French collects conversational French from notes and browser subtitles, keeps the original context, and delivers expressions to Noctis Thought Palace and Anki. It runs locally with Node.js, SQLite and a responsive website.
 
-## Learning flow
+## Implemented workflow
 
-Paste a natural batch of French expressions, optionally with translations, context and variants. Preview separate candidates and correct uncertain meanings before saving. A built-in expression catalogue provides a useful offline starting point. Optional local model enrichment produces editable suggestions.
+Paste phrase notes, translations and variants into the website, or enter one expression with its English meaning. A built-in catalogue fills familiar expressions. Unresolved lines produce issues. Batch capture saves resolved items directly; it has no separate approval preview.
 
-On desktop, reuse free asbplayer for browser subtitles. Select a phrase from contextual captions and save the phrase or complete line with its citation. Keep both values separately. Imported captions and pasted lines provide the website fallback, including on iPad.
+The desktop extension captures a subtitle, lets the learner select a phrase or the full line, explains it through the local service, and saves the checked meaning with a citation. asbplayer is the preferred subtitle source when configured. Visible captions provide a fallback. The extension also provides a study overlay and replay controls.
 
-Review French to meaning and meaning to French. Keep progress separately for each direction. Repeated captures add citations or variants while preserving the item and its review history. Distinct meanings remain distinguishable. A content correction must preserve prior ratings and schedules.
+The collection stores meanings, usage, recall prompts, variants and source examples. Configured integrations synchronise automatically. Noctis receives a book titled French and linked expression quotes. Anki receives two card templates: understand the French and produce it from an English prompt. Anki owns review and scheduling.
 
-## Integration and cost
+## Scope and limits
 
-Use Node.js 22, JavaScript ES modules, built-in SQLite and a vanilla responsive website. The local server owns durable state. No metered API or hosted account is required by default.
+Everything works without a metered API. Optional local model enrichment uses a loopback OpenAI-compatible server, such as LM Studio, with text messages and no tools. External integrations require configuration; the default service keeps captures locally.
 
-[asbplayer](https://docs.asbplayer.dev/) is the preferred desktop subtitle tool. Connect an approved companion extension to its [external API](https://docs.asbplayer.dev/docs/reference/external-api/), then send capture data to the authenticated loopback service. Streaming-site compatibility depends on the installed version and source. A subtitle-selection bridge needs a real end-to-end check.
+The website is responsive, while the service binds to desktop loopback. iPad use requires a separately secured remote-access arrangement. Pasting a line is the website fallback; browser extension capture and access to captions inside other apps have separate compatibility limits.
 
-Noctis stores a French Library book with one linked quote per expression. Import French-tagged thoughts and quotes linked to that book into the standalone collection, keeping stable source IDs. Save new or updated expressions through its authenticated Palace API.
+Future work includes a batch approval preview, editable existing expressions, backup tooling and a deliberate cross-device access design. There is no local spaced-repetition scheduler or bidirectional Anki review synchronisation.
 
-Optional [AnkiConnect](https://raw.githubusercontent.com/FooSoft/anki-connect/master/README.md) integration targets the configured desktop version 6 API. Update stable notes so Anki retains its own review history. A local OpenAI-compatible server, such as LM Studio, can suggest explanations without tools. Both integrations require explicit configuration and stay optional.
+## Demonstration
 
-## Delivery checks
+Capture "ça marche" from a fictional subtitle, check the meaning, and save the full source line. Capture the same expression and meaning from a second source: its stable item gains another citation. Save the complete line separately when its wording differs. Import a French-tagged Palace thought, synchronise the collection, and show the two Anki recall templates. Repeat synchronisation to demonstrate stable note identity.
 
-1. Batch capture, validation, deduplication and persistent collection.
-2. Contextual subtitle capture through the extension and website fallback.
-3. Independent recall directions with history preserved after edits and recapture.
-4. Palace round trip, optional Anki export and local-model enrichment.
-
-Demo with fictional material: save "avoir beau" from "J'ai beau essayer, je n'y arrive pas", then save the full line separately. Capture the phrase again from a second source. Show one expression with both citations. Batch-add "ça marche" and "j'en ai marre", correct a meaning, then review both recall directions. Reimport a Palace thought and demonstrate that review history survives. Run the same capture/review flow at an iPad viewport size.
-
-Record fixture tests separately from live asbplayer, Anki, Noctis and physical iPad evidence. A local website cannot read captions inside other apps. An iPad cannot reach the desktop through its own loopback address; remote access requires a separately secured deployment. Cross-device sync and universal streaming support are outside the initial acceptance target.
+Use repository tests for deterministic behavior. Record live asbplayer, Noctis and Anki checks separately from fixtures and browser-layout checks. Availability in source establishes implementation; live delivery requires its own evidence.

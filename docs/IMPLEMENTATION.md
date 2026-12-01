@@ -1,56 +1,49 @@
 # Palace French implementation
 
-This is the implementation contract and acceptance guide. Check the current source and verification records for delivered behavior. Proposed endpoints and modules below must be matched to the final implementation before claiming completion.
+## Components
 
-## Runtime and boundaries
+The project uses Node.js 22.23.2 or later, JavaScript ES modules and built-in SQLite, with a vanilla responsive website and a desktop browser extension. Run `npm start` for the loopback service and `npm test` for the focused Node test suite.
 
-Node.js 22 runs JavaScript ES modules, a loopback HTTP service and built-in SQLite. A vanilla responsive client uses the same service. Keep database files, local configuration, credentials, captured private content and model responses out of Git. No browser dependency on private Noctis packages is required.
+| Source | Responsibility |
+| --- | --- |
+| `src/server.mjs` | Local HTTP API, capture/explanation, import and sync orchestration |
+| `src/store.mjs` | SQLite collection, duplicate identity, examples and delivery receipts |
+| `src/french.mjs` | Phrase-note parser and built-in French catalogue |
+| `src/integrations.mjs` | Noctis Palace and AnkiConnect adapters |
+| `src/enrichment.mjs` | Optional local text-only tutor |
+| `public/` | Collection search, capture forms, pairing and sync status |
+| `extension/` | Subtitle capture, contextual selection, overlay and replay |
 
-Keep four boundaries clear: deterministic capture/review domain logic; SQLite persistence; HTTP and browser UI; optional adapters. The loopback API must authenticate extension writes, check allowed origins and bound request sizes. Bind to loopback by default. A browser extension contains a scoped capture credential supplied during local setup, never a Noctis owner token. Serve source text as escaped text, including subtitles and model output.
+The service binds to `127.0.0.1`, default port `43117`. Its database and pairing key remain outside the repository. API requests require the stored bearer key, except the locally restricted session/pairing endpoint. Host and origin checks, JSON content-type checks and a 64 KiB request limit protect the capture boundary. The extension receives the local pairing key, never the Noctis owner token.
 
-## Capture and identity
+## Capture and persistence
 
-An expression has a stable ID, French text, approved English meaning, contextual explanation, accepted variants and timestamps. Keep the selected phrase and original subtitle line separately. A citation retains source title, sanitized URL when available, original line, adjacent context and optional track/start/end timestamps. Missing source details remain unknown.
+`POST /api/capture` parses phrase notes and saves resolved expressions. Issues identify unresolved lines. `POST /api/entries` saves a checked expression; `/api/explain` supplies catalogue, previous-capture or optional tutor results. The website lists/searches captures through `/api/entries` and exposes delivery status and retry controls.
 
-Batch input supports French expressions and explicit meaning/context/variant fields, with a candidate preview before save. Ambiguous language direction and unsupported text become visible issues. The built-in catalogue can fill known expressions. Model suggestions remain editable and distinguishable from source text.
+SQLite stores phrases, import hashes and settings. Duplicate identity is normalized French plus normalized meaning. Normalization preserves accents while folding case, apostrophe shape, repeated spaces and trailing sentence punctuation. Different meanings produce separate items. Scope records phrase versus full line, but scope is not part of duplicate identity.
 
-Normalize Unicode NFC, apostrophe shape and repeated whitespace for duplicate lookup; retain original accents and spelling. Match within the French collection and keep phrase/full-line identities distinct. Do not merge different senses solely because the surface text matches. Repeated capture requests return the existing result. New citations attach to the stable expression. Uncertain matches require a visible decision.
+An identical citation returns the existing item. A different citation appends an example, increments its version and marks both destinations pending. Existing context and variants are retained on this duplicate path rather than merged. Examples contain source line, title, sanitized HTTP(S) URL and optional timestamp in seconds. Local review events and schedules are outside this implementation.
 
-SQLite transactions save the expression, citation and recall-card initialization together. Each recall direction has a stable card identity and separate progress. Record ratings as durable events. Editing a meaning, importing an updated Palace entry or merging a confirmed duplicate must preserve review events and due state. An automated answer match provides feedback; the learner's rating controls scheduling.
+## Subtitle integration
 
-## asbplayer and extension
+The extension uses asbplayer's approved [external extension interface](https://docs.asbplayer.dev/docs/guides/external-extensions/) to retrieve a configured subtitle track, then matches active cues against the selected video's playback time. Subtitle cue times are milliseconds. It falls back to visible captions when available. Selection and full-line capture keep the source line separately from the selected expression.
 
-Use an approved companion extension and authenticated loopback capture route. Probe the installed upstream interface before enabling commands. The [external API](https://docs.asbplayer.dev/docs/reference/external-api/) includes `client-info`, `rpc.discover`, `get-bound-media`, `get-subtitles`, `mine-subtitle` and `get-mining-history`. Target an explicit media ID. Caption times use milliseconds; `seek-timestamp` uses seconds. A published mining request is an acknowledgement; verify the resulting saved record before reporting capture complete.
+The popup allows meaning/context checks before saving. Overlay behavior, replay and browser/frame permissions have separate implementation paths and focused tests. Supported site extraction remains best effort; a source-level integration does not prove compatibility with every streaming service.
 
-Prove one supported browser source first. The website can display retrieved or imported captions for phrase selection. Selection inside the asbplayer overlay requires a verified extension hook; retain copy/paste fallback. The [upstream bridge guide](https://docs.asbplayer.dev/docs/guides/web-socket-server/) is an alternative interface reference.
+Consume upstream interfaces rather than copy its application. Main [asbplayer source](https://github.com/asbplayer/asbplayer) is AGPL; its generated [external API contract](https://raw.githubusercontent.com/asbplayer/asbplayer/main/external-api/README.md) is Unlicense.
 
-Main asbplayer source is AGPL. Its generated [external API contract](https://raw.githubusercontent.com/asbplayer/asbplayer/main/external-api/README.md) is Unlicense. Consume the supported interface and record versions/licenses before copying or bundling source.
+## Synchronisation
 
-## Noctis Palace
+Configured destinations reconcile at service start, every 60 seconds, after capture/save and through `POST /api/sync`. Local capture remains available when a destination fails. Entries retain per-destination pending/synced/failed states, errors and references. A changed entry version stays pending if a previous-version delivery finishes later.
 
-Use existing routes: `GET /palace/entries`, `GET /palace/entries/:id`, and `POST /commands/palace.save`. Archive/restore use their corresponding command routes. Save requires `entryId`, `idempotencyKey`, `contents`, and the current `expectedHash` for updates. Preserve receipts and handle stale hashes as conflicts. Indexing can remain pending after a successful file save.
+Noctis export creates a managed book titled French at the adapter's stable book UUID and a linked quote using each expression's stable UUID. It uses existing authenticated `/palace/entries` reads and `/commands/palace.save` writes with idempotency keys and expected hashes. Unmanaged, archived or externally changed expression entries produce a conflict instead of an overwrite. Credentials remain server-side.
 
-Create or select a book titled French Library. A book requires a title. Each learning expression is a `quote` with that book's `bookId`, its French text, approved meaning and context/citations in the body, explicit tags/sensitive/archived values and connections. Preserve the adapter's expression-to-entry mapping so updates reuse the same remote entry. Strict Palace schemas have no native French or flashcard kind.
+Inbound reconciliation reads paginated French-tagged thoughts and entries linked to the French book. It skips all sensitive, archived and adapter-managed entries. It tracks source entry ID and content hash, records unresolved import issues and skips unchanged sources. Changed content is parsed again; identity matching preserves existing items and adds citations. Imports are additive: remote edits do not delete or replace earlier local expressions. Generic search narrows the thought query; exact tag/book filtering follows locally.
 
-Inbound capture pages through all entries and accepts exact French-tagged thoughts or quotes attached to the selected French Library book. Filter tags locally: the current API has no dedicated tag query. Track entry UUID/content hash and per-expression receipts. An unchanged source is a no-op. Changed sources produce editable candidates; archived entries stop creating new candidates while existing study history remains. Exclude self-exported unchanged records to avoid import/export loops.
+Anki uses the configured [AnkiConnect version 6 API](https://raw.githubusercontent.com/FooSoft/anki-connect/master/README.md). It creates the configured deck and Palace French v1 note type with Understand French and Use French templates. Stable PalaceId identifies the note. Repeated delivery updates note fields, preserving existing Anki cards and review history. Multiple matching notes produce an error. A missing note is added again. Anki reviews are not imported into this database.
 
-The existing Palace desk already accepts phrase dumps. A direct "Add to French" desk action would require a separate Noctis UI/bridge route change. Until that exists, saving the tagged thought and explicitly importing it is the supported integration target.
+## Optional tutor and remaining work
 
-Reference companion source: `packages/contracts/src/palace.ts`, `apps/core/src/palace/service.ts`, `apps/core/src/api/http.ts`, `apps/web/src/palace/api.ts`, and `apps/web/src/pages/ThoughtPalace.tsx`.
+The tutor accepts only a loopback HTTP(S) OpenAI-compatible endpoint. It sends bounded capture text or selected French/context to `/chat/completions`, asks for JSON and validates usable items. It exposes no tools. Failures retain catalogue/manual paths. Batch tutor results can replace parser candidates and save directly, so a mandatory pre-save model approval step remains future work.
 
-The companion accepts bearer credentials or browser sessions; cookie mutations need `X-Noctis-CSRF`. Sensitive content also requires an unlocked principal. Keep credentials server-side. Connecting the live companion and its storage requires explicit configuration. Never copy its owner credential into the website or extension.
-
-## Optional adapters
-
-AnkiConnect: use the configured desktop version 6 endpoint and documented action format, keeping the listener local. Create one note with a stable expression ID and two recall templates. Save its note ID, update fields in place and preserve Anki scheduling. A missing remote note produces a repair choice. Treat Anki and local review histories separately. The current [upstream documentation](https://raw.githubusercontent.com/FooSoft/anki-connect/master/README.md) also describes a newer v1 API; implementing that is a separate adapter decision.
-
-Local explanation: accept an explicitly configured OpenAI-compatible base URL/model, such as LM Studio. Send only the selected phrase and bounded context. Provide no tools, credentials or arbitrary file access. Validate returned JSON and treat it as untrusted text. A timeout, unavailable model or malformed reply keeps the manual draft intact. Metered endpoints require separate explicit opt-in and are disabled by default.
-
-## Focused verification
-
-- Capture: mixed batch formats, reversed language pairs, unknown meaning, apostrophes/accents, variants, phrase versus line, replay and multiple citations.
-- Review: independent directions, deterministic clock, duplicate rating events and unchanged history after content edits or Palace reimport.
-- Adapters: absent client, unsupported asbplayer methods, timestamp units, acknowledgement versus saved record, Palace pagination/hash conflicts/import loops, Anki update identity and model failure.
-- HTTP/UI: refused unauthorized writes, origin/size limits, escaped source text, saved/error states and a touch-friendly narrow viewport.
-
-Write a focused failing test before production behavior and verify red/green. Run the repository's targeted tests and applicable syntax/build checks. Exercise the fictional demo in PLAN.md. Record actual commands/results and distinguish mocks, live integrations and physical-device behavior. Commit only the verified slice and preserve unrelated work.
+Configuration names and setup belong in the README. Keep databases, secrets and private captures outside Git. Treat fixture tests, extension browser checks and live external delivery as different evidence. Current limitations include additive imports, duplicate-path metadata retention, no existing-item editor, and no built-in cross-device deployment or local review scheduler.
