@@ -1,4 +1,5 @@
 import {createServer} from 'node:http';
+import {randomBytes} from 'node:crypto';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {homedir} from 'node:os';
@@ -23,7 +24,8 @@ async function bodyOf(req) {
 export function createService({dbPath,anki,palace,tutor,deck}={}) {
   if(!dbPath)dbPath=join(homedir(),'.palace-french','collection.sqlite');
   if(dbPath!==':memory:')mkdirSync(dirname(dbPath),{recursive:true});
-  const store=openCollection(dbPath), token=store.token();
+  const store=openCollection(dbPath), pairingToken=store.token();
+  const token=randomBytes(32).toString('hex');
   let running=null,timer,closed=false,dirty=false,lastImportError='';
   async function capture(text,source={title:'Phrase notes'}) {
     if(typeof text!=='string'||!text.trim())throw new InputError('Paste one or more phrases.');
@@ -104,10 +106,12 @@ export function createService({dbPath,anki,palace,tutor,deck}={}) {
       }
       if(path==='/api/session'&&req.method==='GET'){
         if(![undefined,'same-origin','none'].includes(req.headers['sec-fetch-site']))throw apiError(403,'Open the local app to pair.');
-        return json(200,{token});
+        return json(200,{token,pairingToken});
       }
       if(!path.startsWith('/api/'))throw apiError(404,'Unknown path.');
-      if(req.headers.authorization!=='Bearer '+token)throw apiError(401,'Pair this client in the local app.');
+      const paired=req.headers.authorization==='Bearer '+pairingToken;
+      if(!paired && req.headers.authorization!=='Bearer '+token)throw apiError(401,'Pair this client in the local app.');
+      if(paired && !['GET /api/health','POST /api/explain','POST /api/entries'].includes(req.method+' '+path))throw apiError(403,'This action is available in the local collection.');
       if(req.method==='GET'){
         if(path==='/api/entries')return json(200,{entries:store.list()});
         if(path==='/api/health')return json(200,{ok:true});
@@ -115,7 +119,15 @@ export function createService({dbPath,anki,palace,tutor,deck}={}) {
       }
       if(req.method==='POST'){
         const body=await bodyOf(req);
-        if(path==='/api/entries'){const entry=store.save(body);schedule();return json(200,{entry});}
+        if(path==='/api/entries'){
+          let input=body;
+          if(body.existingId){
+            const existing=store.get(clean(body.existingId,100));
+            if(!existing)throw apiError(404,'This expression could not be found.');
+            input={...existing,source:body.source};
+          }
+          const entry=store.save(input);schedule();return json(200,{entry});
+        }
         if(path==='/api/capture'){const result=await capture(body.text);schedule();return json(200,result);}
         if(path==='/api/explain')return json(200,await explain(clean(body.text),clean(body.line)));
         if(path==='/api/sync'){await sync();return json(200,{entries:store.list(),importError:lastImportError,unresolved:store.importIssues()});}
