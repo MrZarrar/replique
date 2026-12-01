@@ -311,3 +311,42 @@ article,
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.header-actions {
+  display: flex;
+  gap: 18px;
+}
+#settings,
+#editor {
+  width: min(520px, 92%);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 16px 0 0;
+  padding: 4px 16px 14px;
+}
+legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+fieldset .hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+fieldset .hint:empty {
+  display: none;
+}
+#settings-result,
+#edit-result {
+  white-space: pre-line;
+}
+#settings-result:empty,
+#edit-result:empty {
+  display: none;
+}
+.metadata .edit {
+  margin-top: 8px;
+}

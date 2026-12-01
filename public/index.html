@@ -11,9 +11,12 @@
     <header>
       <div class="header-inner">
         <a class="brand" href="./"
-          ><span class="mark" aria-hidden="true">P<span>f</span></span
+          ><span class="mark" aria-hidden="true">R<span>é</span></span
           >Réplique</a
-        ><button id="pair" class="quiet">Pair extension</button>
+        ><span class="header-actions"
+          ><button id="connections" class="quiet">Connections</button
+          ><button id="pair" class="quiet">Pair extension</button></span
+        >
       </div>
     </header>
     <main>
@@ -89,6 +92,93 @@
         ><button class="quiet" id="close">Close</button>
       </div>
       <p id="copy-result" role="status"></p>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settings-heading">
+      <form id="settings-form" method="dialog">
+        <h2 id="settings-heading">Connections</h2>
+        <p>
+          Saved on this computer only. Each one is optional: captures stay in
+          the phrasebook until a destination is connected.
+        </p>
+        <fieldset>
+          <legend>Thought Palace</legend>
+          <label for="noctisUrl">Noctis address</label
+          ><input
+            id="noctisUrl"
+            name="noctisUrl"
+            type="url"
+            placeholder="https://your-noctis-address"
+          /><label for="noctisToken">Owner token</label
+          ><input
+            id="noctisToken"
+            name="noctisToken"
+            type="password"
+            autocomplete="off"
+          />
+          <p class="hint" id="noctisToken-hint"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Anki</legend>
+          <label for="ankiUrl">AnkiConnect address</label
+          ><input
+            id="ankiUrl"
+            name="ankiUrl"
+            type="url"
+            placeholder="http://127.0.0.1:8765"
+          /><label for="ankiKey">API key <small>(optional)</small></label
+          ><input
+            id="ankiKey"
+            name="ankiKey"
+            type="password"
+            autocomplete="off"
+          />
+          <p class="hint" id="ankiKey-hint"></p>
+          <label for="deck">Deck</label
+          ><input id="deck" name="deck" placeholder="Réplique" />
+        </fieldset>
+        <fieldset>
+          <legend>Local tutor <small>(optional)</small></legend>
+          <label for="modelUrl">Model address</label
+          ><input
+            id="modelUrl"
+            name="modelUrl"
+            type="url"
+            placeholder="http://127.0.0.1:1234/v1"
+          /><label for="modelName">Model name</label
+          ><input id="modelName" name="modelName" />
+        </fieldset>
+        <p id="settings-result" role="status" aria-live="polite"></p>
+        <div class="buttons">
+          <button class="primary" id="settings-save" type="submit">
+            Save and connect</button
+          ><button class="quiet" id="settings-close" type="button">
+            Close
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editor-heading">
+      <form id="edit-form" method="dialog">
+        <h2 id="editor-heading">Edit expression</h2>
+        <label for="edit-fr">French</label
+        ><input id="edit-fr" required /><label for="edit-en">Meaning</label
+        ><input id="edit-en" required /><label for="edit-prompt"
+          >Recall prompt <small>(the English side of the production card)</small></label
+        ><input id="edit-prompt" /><label for="edit-context"
+          >Usage and register</label
+        ><textarea id="edit-context" rows="2"></textarea
+        ><label for="edit-variants">Variants <small>(one per line)</small></label
+        ><textarea id="edit-variants" rows="3"></textarea>
+        <p class="hint">
+          Anki and the Palace update the same note and quote, so review history
+          is kept.
+        </p>
+        <p id="edit-result" role="status"></p>
+        <div class="buttons">
+          <button class="primary" id="edit-save" type="submit">Save</button
+          ><button class="quiet" id="edit-close" type="button">Cancel</button>
+        </div>
+      </form>
     </dialog>
   </body>
 </html>

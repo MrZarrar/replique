@@ -124,6 +124,54 @@ export function openCollection(path) {
       );
       return entry;
     },
+    // The id stays fixed, so Anki and the Palace update the same note and quote.
+    edit(id, input) {
+      const current = store.get(id);
+      if (!current) throw new InputError("This expression could not be found.");
+      const french = clean(input.french) || current.french,
+        meaning = clean(input.meaning) || current.meaning;
+      if (!key(french) || !key(meaning))
+        throw new InputError("Include the French and its meaning.");
+      const identity = JSON.stringify([key(french), key(meaning)]);
+      const other = decode(byIdentity.get(identity));
+      if (other && other.id !== id)
+        throw new InputError(
+          "Another saved expression already has this French and meaning.",
+        );
+      Object.assign(current, {
+        french,
+        meaning,
+        prompt: clean(input.prompt) || meaning,
+        context: clean(input.context),
+        variants: Array.isArray(input.variants)
+          ? input.variants
+              .map((x) => clean(x, 250))
+              .filter(Boolean)
+              .slice(0, 12)
+          : current.variants,
+        version: current.version + 1,
+      });
+      for (const target of ["anki", "palace"])
+        current.sync[target].status = "pending";
+      db.prepare("UPDATE phrases SET identity=?, data=? WHERE id=?").run(
+        identity,
+        JSON.stringify(current),
+        id,
+      );
+      return current;
+    },
+    settings() {
+      const row = db
+        .prepare("SELECT value FROM settings WHERE key=?")
+        .get("connections");
+      return row ? JSON.parse(row.value) : {};
+    },
+    saveSettings(value) {
+      db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
+        "connections",
+        JSON.stringify(value),
+      );
+    },
     mark(snapshot, target, status, error = "", ref = "") {
       const current = store.get(snapshot.id);
       if (!current) return;

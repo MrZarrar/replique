@@ -16,7 +16,7 @@ Everything works without a metered API. Optional local model enrichment uses a l
 
 The website is responsive, while the service binds to desktop loopback. iPad use requires a separately secured remote-access arrangement. Pasting a line is the website fallback; browser extension capture and access to captions inside other apps have separate compatibility limits.
 
-Future work includes a batch approval preview, editable existing expressions, backup tooling and a deliberate cross-device access design. There is no local spaced-repetition scheduler or bidirectional Anki review synchronisation.
+Connections are saved from the website and existing expressions can be edited. Future work includes a batch approval preview, backup tooling and a deliberate cross-device access design. There is no local spaced-repetition scheduler or bidirectional Anki review synchronisation.
 
 ## Demonstration
 

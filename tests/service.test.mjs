@@ -83,3 +83,64 @@ test("a local session captures notes, keeps sources, rejects other sites and rep
   r = await post("/api/sync", {});
   assert.equal((await r.json()).entries.length, 3);
 });
+
+test("connections save without exposing secrets, honour the environment, and edits keep the entry id", async (t) => {
+  const service = createService({
+    dbPath: ":memory:",
+    env: { PALACE_ANKI_DECK: "From env" },
+  });
+  await service.listen(0);
+  t.after(() => service.close());
+  const { token } = await (await fetch(service.url + "/api/session")).json();
+  const call = async (path, body) => {
+    const r = await fetch(service.url + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        authorization: "Bearer " + token,
+        ...(body ? { "content-type": "application/json" } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: r.status, data: await r.json() };
+  };
+  let r = await call("/api/settings", { noctisUrl: "ftp://nope" });
+  assert.equal(r.status, 400);
+  r = await call("/api/settings", {
+    noctisUrl: "http://127.0.0.1:9",
+    noctisToken: "secret-owner-token",
+    deck: "Ignored",
+  });
+  assert.equal(r.status, 200);
+  assert.ok(!JSON.stringify(r.data).includes("secret-owner-token"));
+  assert.deepEqual(r.data.settings.noctisToken, { set: true, locked: false });
+  assert.deepEqual(r.data.settings.deck, { value: "From env", locked: true });
+  assert.match(r.data.checks.palace, /^error/);
+  r = await call("/api/settings", { noctisToken: "" });
+  assert.equal(r.data.settings.noctisToken.set, true);
+  r = await call("/api/settings", { clear: ["noctisToken"] });
+  assert.equal(r.data.settings.noctisToken.set, false);
+
+  const saved = await call("/api/entries", {
+    french: "Ça marche",
+    meaning: "a wrong gloss",
+    source: { line: "Ça marche." },
+  });
+  await call("/api/entries", { french: "Bonjour", meaning: "Hello" });
+  const { id } = saved.data.entry;
+  r = await call("/api/entries/edit", {
+    id,
+    meaning: "That works",
+    variants: ["Ça roule", ""],
+  });
+  assert.equal(r.data.entry.id, id);
+  assert.equal(r.data.entry.meaning, "That works");
+  assert.equal(r.data.entry.prompt, "That works");
+  assert.deepEqual(r.data.entry.variants, ["Ça roule"]);
+  assert.equal(r.data.entry.version, 2);
+  r = await call("/api/entries/edit", {
+    id,
+    french: "Bonjour",
+    meaning: "hello",
+  });
+  assert.equal(r.status, 400);
+});

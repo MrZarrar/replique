@@ -153,6 +153,10 @@ function card(entry) {
       );
   }
   details.append(sync);
+  const edit = node("button", "Edit", "quiet edit");
+  edit.type = "button";
+  edit.onclick = () => openEditor(entry);
+  details.append(edit);
   item.append(details);
   return item;
 }
@@ -320,6 +324,90 @@ el("copy").onclick = async () => {
       "Key selected. Use your device’s Copy command.";
   }
 };
+const plainFields = ["noctisUrl", "ankiUrl", "deck", "modelUrl", "modelName"];
+const secretFields = ["noctisToken", "ankiKey"];
+function fillSettings(settings) {
+  for (const name of plainFields) {
+    el(name).value = settings[name]?.value || "";
+    el(name).disabled = !!settings[name]?.locked;
+  }
+  for (const name of secretFields) {
+    const state = settings[name] || {};
+    el(name).value = "";
+    el(name).disabled = !!state.locked;
+    el(name).placeholder = state.set ? "Saved. Type to replace." : "";
+    el(name + "-hint").textContent = state.locked
+      ? "Set by an environment variable."
+      : state.set
+        ? "Saved on this computer. Leave blank to keep it."
+        : "";
+  }
+}
+const checkLabels = { anki: "Anki", palace: "Thought Palace", tutor: "Tutor" };
+const describeChecks = (checks) =>
+  Object.entries(checks)
+    .map(([name, state]) => checkLabels[name] + ": " + state)
+    .join("\n");
+bind("connections", "click", async () => {
+  const { settings } = await api("settings");
+  fillSettings(settings);
+  el("settings-result").textContent = "Checking connections…";
+  el("settings").showModal();
+  try {
+    el("settings-result").textContent = describeChecks(
+      (await api("connections")).checks,
+    );
+  } catch (error) {
+    el("settings-result").textContent = error.message;
+  }
+});
+bind("settings-form", "submit", async () => {
+  const body = {};
+  for (const name of [...plainFields, ...secretFields])
+    if (!el(name).disabled) body[name] = el(name).value.trim();
+  el("settings-result").textContent = "Saving and checking…";
+  try {
+    const result = await api("settings", body);
+    fillSettings(result.settings);
+    el("settings-result").textContent =
+      "Saved.\n" + describeChecks(result.checks);
+  } catch (error) {
+    el("settings-result").textContent = error.message;
+    return;
+  }
+  await Promise.all([loadEntries(), status()]);
+});
+el("settings-close").onclick = () => el("settings").close();
+let editing = null;
+function openEditor(entry) {
+  editing = entry.id;
+  el("edit-fr").value = entry.french;
+  el("edit-en").value = entry.meaning;
+  el("edit-prompt").value = entry.prompt || "";
+  el("edit-context").value = entry.context || "";
+  el("edit-variants").value = (entry.variants || []).join("\n");
+  el("edit-result").textContent = "";
+  el("editor").showModal();
+}
+bind("edit-form", "submit", async () => {
+  try {
+    await api("entries/edit", {
+      id: editing,
+      french: el("edit-fr").value.trim(),
+      meaning: el("edit-en").value.trim(),
+      prompt: el("edit-prompt").value.trim(),
+      context: el("edit-context").value.trim(),
+      variants: el("edit-variants").value.split("\n"),
+    });
+  } catch (error) {
+    el("edit-result").textContent = error.message;
+    return;
+  }
+  el("editor").close();
+  el("feedback").textContent = "Saved your changes. Anki and the Palace update on the next sync.";
+  await loadEntries();
+});
+el("edit-close").onclick = () => el("editor").close();
 async function start() {
   try {
     token = (await api("session")).token;

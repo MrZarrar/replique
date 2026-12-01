@@ -18,7 +18,9 @@ The service binds to `127.0.0.1`, default port `43117`. Its database and pairing
 
 ## Capture and persistence
 
-`POST /api/capture` parses phrase notes and saves resolved expressions. Issues identify unresolved lines. `POST /api/entries` saves a checked expression; `/api/explain` supplies catalogue, previous-capture or optional tutor results. The website lists/searches captures through `/api/entries` and exposes delivery status and retry controls.
+`POST /api/capture` parses phrase notes and saves resolved expressions. Issues identify unresolved lines. `POST /api/entries` saves a checked expression; `/api/explain` supplies catalogue, previous-capture or optional tutor results. The website lists/searches captures through `/api/entries` and exposes delivery status and retry controls. `POST /api/entries/edit` changes French, meaning, prompt, context or variants while keeping the entry ID, so Anki and Palace delivery update the same note and quote; an edit that collides with another expression's identity is refused.
+
+`GET`/`POST /api/settings` read and save connection settings in the SQLite settings table. Secrets are reported only as set or unset. An environment variable locks its field. Saving rebuilds the clients without a restart, requeues failed deliveries and returns a reachability check for Anki and the Palace (`GET /api/connections` repeats it). These routes need the session token; the extension pairing key cannot reach them.
 
 SQLite stores phrases, import hashes and settings. Duplicate identity is normalized French plus normalized meaning. Normalization preserves accents while folding case, apostrophe shape, repeated spaces and trailing sentence punctuation. Different meanings produce separate items. Scope records phrase versus full line, but scope is not part of duplicate identity.
 
@@ -46,4 +48,4 @@ Anki uses the configured [AnkiConnect version 6 API](https://raw.githubuserconte
 
 The tutor accepts only a loopback HTTP(S) OpenAI-compatible endpoint. It sends bounded capture text or selected French/context to `/chat/completions`, asks for JSON and validates usable items. It exposes no tools. Failures retain catalogue/manual paths. Batch capture preserves resolved French and English pairs. The tutor supplies missing translations for unresolved material.
 
-See the README for configuration. Imports are additive. Repeated encounters retain the original meaning and variations. Editing existing expressions and deploying the service across devices remain future work. Anki schedules reviews.
+See the README for configuration. Imports are additive. Repeated encounters retain the original meaning and variations. Deploying the service across devices remains future work. Anki schedules reviews.

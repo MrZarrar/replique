@@ -43,11 +43,139 @@ async function bodyOf(req) {
   throw new InputError("Invalid JSON object.");
 }
 
-export function createService({ dbPath, anki, palace, tutor, deck } = {}) {
+// Connection settings: an environment variable wins over the value saved in the app.
+const connectionFields = {
+  noctisUrl: "PALACE_NOCTIS_URL",
+  noctisToken: "PALACE_NOCTIS_TOKEN",
+  ankiUrl: "PALACE_ANKI_URL",
+  ankiKey: "PALACE_ANKI_KEY",
+  deck: "PALACE_ANKI_DECK",
+  modelUrl: "PALACE_MODEL_URL",
+  modelName: "PALACE_MODEL_NAME",
+};
+const secretFields = new Set(["noctisToken", "ankiKey"]);
+
+export function connect(values) {
+  for (const [name, label] of [
+    ["noctisUrl", "The Noctis address"],
+    ["ankiUrl", "The AnkiConnect address"],
+  ]) {
+    if (!values[name]) continue;
+    let url;
+    try {
+      url = new URL(values[name]);
+    } catch {}
+    if (!url || !["http:", "https:"].includes(url.protocol))
+      throw new InputError(label + " needs an http or https address.");
+  }
+  let tutor = null;
+  if (values.modelUrl && values.modelName)
+    try {
+      tutor = localTutor(values.modelUrl, values.modelName);
+    } catch (e) {
+      throw new InputError(e.message);
+    }
+  return {
+    anki: values.ankiUrl ? ankiClient(values.ankiUrl, values.ankiKey) : null,
+    palace:
+      values.noctisUrl && values.noctisToken
+        ? palaceClient(values.noctisUrl, values.noctisToken)
+        : null,
+    tutor,
+    deck: values.deck || undefined,
+  };
+}
+
+export function createService({
+  dbPath,
+  anki: ankiOverride,
+  palace: palaceOverride,
+  tutor: tutorOverride,
+  deck: deckOverride,
+  env = {},
+} = {}) {
   if (!dbPath) dbPath = join(homedir(), ".palace-french", "collection.sqlite");
   if (dbPath !== ":memory:") mkdirSync(dirname(dbPath), { recursive: true });
   const store = openCollection(dbPath),
     pairingToken = store.token();
+  const fromEnv = (name) => clean(env[connectionFields[name]] ?? "", 4000);
+  const effective = (saved = store.settings()) =>
+    Object.fromEntries(
+      Object.keys(connectionFields).map((name) => [
+        name,
+        fromEnv(name) || clean(saved[name] ?? "", 4000),
+      ]),
+    );
+  // Clients passed in directly (tests and fixtures) take precedence over settings.
+  const overrides = Object.fromEntries(
+    Object.entries({
+      anki: ankiOverride,
+      palace: palaceOverride,
+      tutor: tutorOverride,
+      deck: deckOverride,
+    }).filter(([, value]) => value !== undefined),
+  );
+  let { anki, palace, tutor, deck } = {
+    ...connect(effective()),
+    ...overrides,
+  };
+  function describeSettings() {
+    const saved = store.settings();
+    return Object.fromEntries(
+      Object.keys(connectionFields).map((name) => {
+        const locked = !!fromEnv(name);
+        const value = locked ? fromEnv(name) : clean(saved[name] ?? "", 4000);
+        return [
+          name,
+          secretFields.has(name)
+            ? { set: !!value, locked }
+            : { value, locked },
+        ];
+      }),
+    );
+  }
+  async function updateSettings(body) {
+    const saved = { ...store.settings() };
+    const clear = Array.isArray(body.clear) ? body.clear : [];
+    for (const name of Object.keys(connectionFields)) {
+      if (fromEnv(name)) continue;
+      const value = clean(body[name] ?? "", 4000);
+      if (secretFields.has(name)) {
+        if (clear.includes(name)) delete saved[name];
+        else if (value) saved[name] = value;
+      } else if (typeof body[name] === "string") {
+        if (value) saved[name] = value;
+        else delete saved[name];
+      }
+    }
+    const next = { ...connect(effective(saved)), ...overrides };
+    store.saveSettings(saved);
+    ({ anki, palace, tutor, deck } = next);
+    for (const entry of store.list())
+      for (const target of ["anki", "palace"])
+        if (entry.sync[target].status === "failed")
+          store.mark(entry, target, "pending", entry.sync[target].error);
+    schedule();
+    return { settings: describeSettings(), checks: await checkConnections() };
+  }
+  async function checkConnections() {
+    const check = async (client, probe) => {
+      if (!client) return "off";
+      try {
+        await probe(client);
+        return "connected";
+      } catch (e) {
+        return "error: " + clean(e.message, 200);
+      }
+    };
+    return {
+      anki: await check(anki, (rpc) => rpc("version", {})),
+      palace: await check(palace, (api) =>
+        api("GET", "/palace/entries?limit=1"),
+      ),
+      tutor: tutor ? "configured" : "off",
+    };
+  }
   const token = randomBytes(32).toString("hex");
   let running = null,
     timer,
@@ -264,6 +392,10 @@ export function createService({ dbPath, anki, palace, tutor, deck } = {}) {
         if (path === "/api/entries")
           return json(200, { entries: store.list() });
         if (path === "/api/health") return json(200, { ok: true });
+        if (path === "/api/settings")
+          return json(200, { settings: describeSettings() });
+        if (path === "/api/connections")
+          return json(200, { checks: await checkConnections() });
         if (path === "/api/status")
           return json(200, {
             anki: !!anki,
@@ -284,6 +416,13 @@ export function createService({ dbPath, anki, palace, tutor, deck } = {}) {
             input = { ...existing, source: body.source };
           }
           const entry = store.save(input);
+          schedule();
+          return json(200, { entry });
+        }
+        if (path === "/api/settings")
+          return json(200, await updateSettings(body));
+        if (path === "/api/entries/edit") {
+          const entry = store.edit(clean(body.id, 100), body);
           schedule();
           return json(200, { entry });
         }
@@ -322,11 +461,9 @@ export function createService({ dbPath, anki, palace, tutor, deck } = {}) {
         server.once("error", reject);
         server.listen(port, "127.0.0.1", resolve);
       });
-      if (anki || palace) {
-        schedule();
-        timer = setInterval(schedule, 60000);
-        timer.unref();
-      }
+      schedule();
+      timer = setInterval(schedule, 60000);
+      timer.unref();
     },
     async close() {
       closed = true;
@@ -343,21 +480,7 @@ if (
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   const env = process.env;
-  const app = createService({
-    dbPath: env.PALACE_DATA_PATH,
-    anki: env.PALACE_ANKI_URL
-      ? ankiClient(env.PALACE_ANKI_URL, env.PALACE_ANKI_KEY)
-      : null,
-    deck: env.PALACE_ANKI_DECK,
-    palace:
-      env.PALACE_NOCTIS_URL && env.PALACE_NOCTIS_TOKEN
-        ? palaceClient(env.PALACE_NOCTIS_URL, env.PALACE_NOCTIS_TOKEN)
-        : null,
-    tutor:
-      env.PALACE_MODEL_URL && env.PALACE_MODEL_NAME
-        ? localTutor(env.PALACE_MODEL_URL, env.PALACE_MODEL_NAME)
-        : null,
-  });
+  const app = createService({ dbPath: env.PALACE_DATA_PATH, env });
   await app.listen(Number(env.PORT || 43117));
   console.log("Réplique is ready at " + app.url);
   for (const signal of ["SIGINT", "SIGTERM"])

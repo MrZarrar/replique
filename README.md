@@ -29,7 +29,9 @@ The extension works with native text tracks and selected visible captions. For s
 
 ## Connect your collection
 
-Set only the integrations you want before starting the service. A save is recorded locally first. Each configured destination has its own sync status and retries while the service is running.
+Choose **Connections** in the phrasebook and fill in only the integrations you want. They are saved on this computer, apply straight away, and the dialog reports whether each one answers. Tokens are never shown again after saving. A save is recorded locally first. Each configured destination has its own sync status and retries while the service is running.
+
+The environment variables below do the same job and take precedence over saved values, which suits scripted setups.
 
 | Integration | Environment variables | What it does |
 | --- | --- | --- |
@@ -39,6 +41,10 @@ Set only the integrations you want before starting the service. A save is record
 | Storage | Optional `PALACE_DATA_PATH` | Defaults to `.palace-french/collection.sqlite` in the user's home folder. |
 
 For Anki, install the add-on and keep the intended desktop profile open. Anki owns the review schedule. [AnkiConnect setup](https://github.com/FooSoft/anki-connect#install-and-run)
+
+To keep the bridge running, run `scripts/install-startup.ps1` once in PowerShell. It starts Réplique minimised when you sign in to Windows. Delete `Réplique.lnk` from `shell:startup` to undo it.
+
+Open an expression and choose **Edit** to correct its meaning, recall prompt, usage or variants. The Anki note and Palace quote update in place, so review history is kept.
 
 To capture **inside Noctis**, write a thought, add the tag `french`, and save it. While the bridge is running, it checks the Palace at startup, after local saves and every minute. Imports skip sensitive and archived entries. You can also add a quote to the **French** book once the bridge has created it. On an iPad with access to your existing Noctis instance, this same tagged-thought workflow gives you a manual capture route. In-video study currently targets desktop browsers.
 
