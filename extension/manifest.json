@@ -1,0 +1,36 @@
+{
+    "manifest_version":  3,
+    "name":  "Palace French",
+    "version":  "1.0.0",
+    "description":  "Capture French subtitles, study an expression and save it to your Palace.",
+    "permissions":  [
+                        "activeTab",
+                        "scripting",
+                        "storage"
+                    ],
+    "host_permissions":  [
+                             "http://127.0.0.1/*",
+                             "https://*.youtube.com/*",
+                             "https://*.crunchyroll.com/*",
+                             "https://*.disneyplus.com/*"
+                         ],
+    "action":  {
+                   "default_title":  "Study this subtitle",
+                   "default_popup":  "popup.html"
+               },
+    "options_page":  "settings.html",
+    "background":  {
+                       "type":  "module",
+                       "service_worker":  "worker.mjs"
+                   },
+    "web_accessible_resources":  [
+                                     {
+                                         "matches":  [
+                                                         "\u003call_urls\u003e"
+                                                     ],
+                                         "resources":  [
+                                                           "capture.mjs"
+                                                       ]
+                                     }
+                                 ]
+}
