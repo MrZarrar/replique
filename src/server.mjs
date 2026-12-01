@@ -33,7 +33,14 @@ export function createService({dbPath,anki,palace,tutor,deck}={}) {
     if(tutor && (issues.length || !items.length || items.some(x=>!x.meaning))) {
       try {
         const generated=await tutor('Extract each intended expression from the notes, translating English-only intentions into natural conversational French. Return {"items":[...]}.',{notes:text});
-        if(generated.length){items=generated;issues=[];}
+        const resolved=items.filter(item=>item.meaning);
+        const resolvedKeys=new Set(resolved.map(item=>key(item.french)));
+        const additions=generated.filter(item=>!resolvedKeys.has(key(item.french)));
+        if(additions.length){
+          const addedKeys=new Set(additions.map(item=>key(item.french)));
+          items=[...resolved,...additions,...items.filter(item=>!item.meaning && !addedKeys.has(key(item.french)))];
+          if(!resolved.length && !items.some(item=>!item.meaning))issues=[];
+        }
       }catch{issues.push('Local tutor unavailable. Add an English meaning to unresolved lines.');}
     }
     const entries=[];
@@ -74,7 +81,7 @@ export function createService({dbPath,anki,palace,tutor,deck}={}) {
     if(tutor) {
       try{
         const [value]=await tutor('Explain the selected French in this subtitle. Preserve the selected wording. Return {"items":[one item]}.',{selected:text,subtitle:line});
-        if(value)result={...value,french:clean(text)};
+        if(value)result={...result,...value,french:clean(text)};
       }catch{ /* The dictionary and previous captures remain available. */ }
     }
     if(!result.meaning && previous.length===1) {

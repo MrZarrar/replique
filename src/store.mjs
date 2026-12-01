@@ -14,7 +14,14 @@ function sourceOf(source, french) {
   let url = '';
   try {
     const parsed = new URL(src.url);
-    if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password) url = parsed.href.slice(0, 3000);
+    if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password) {
+      // Video IDs are useful. Signed URLs, session parameters and fragments do not belong in notes.
+      const videoId = /^(?:(?:www|m|music)\.)?youtube\.com$/iu.test(parsed.hostname) ? parsed.searchParams.get('v') : null;
+      parsed.search = '';
+      parsed.hash = '';
+      if (videoId && /^[\w-]{1,64}$/u.test(videoId)) parsed.searchParams.set('v',videoId);
+      url = parsed.href.slice(0, 3000);
+    }
   } catch {}
   return { title: clean(src.title, 250) || 'Phrase capture', line: clean(src.line) || french,
     url, at: Number.isFinite(src.at) && src.at >= 0 ? Math.round(src.at * 1000) / 1000 : null };

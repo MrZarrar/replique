@@ -2,7 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createService} from '../src/server.mjs';
 test('a local session captures notes, keeps sources, rejects other sites and reports unconfigured destinations', async t=>{
- const service=createService({dbPath:':memory:'});
+ const service=createService({dbPath:':memory:',tutor:async()=>[
+   {french:'Ça marche',meaning:'an invented gloss'},
+   {french:'Où sont mes clés ?',meaning:'Where are my keys?'}
+ ]});
  await service.listen(0);
  t.after(()=>service.close());
  const base=service.url;
@@ -20,11 +23,15 @@ test('a local session captures notes, keeps sources, rejects other sites and rep
  assert.equal((await r.json()).entries.length,2);
  r=await post('/api/explain',{text:'Ça marche',line:'Oui, ça marche.'});
  const details=await r.json();
- assert.equal(details.known,true);
+ assert.ok(details.previous.length);
+ r=await post('/api/capture',{text:'Ça marche = that works\nOù sont mes clés ?'});
+ const mixed=await r.json();
+ assert.ok(mixed.entries.some(e=>e.french==='Ça marche' && e.meaning==='that works'));
+ assert.ok(!mixed.entries.some(e=>e.meaning==='an invented gloss'));
  r=await post('/api/entries',{existingId:details.previous[0].id,source:{line:'Ça marche !',title:'Another scene'}});
  const attached=(await r.json()).entry;
  assert.equal(attached.id,details.previous[0].id);
  assert.equal(attached.examples.length,2);
  r=await post('/api/sync',{});
- assert.equal((await r.json()).entries.length,2);
+ assert.equal((await r.json()).entries.length,3);
 });
