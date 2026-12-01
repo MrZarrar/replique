@@ -137,14 +137,31 @@
           ><input id="deck" name="deck" placeholder="Réplique" />
         </fieldset>
         <fieldset>
-          <legend>Local tutor <small>(optional)</small></legend>
-          <label for="modelUrl">Model address</label
+          <legend>Model <small>(optional)</small></legend>
+          <label for="tutor">Model for cards and notes</label
+          ><select id="tutor" name="tutor"></select>
+          <p class="hint" id="tutor-hint"></p>
+          <label for="lookup">Subtitle lookups</label
+          ><select id="lookup" name="lookup">
+            <option value="google">Google Translate</option>
+            <option value="tutor">The model</option></select
+          ><p class="hint" id="lookup-hint"></p>
+          <label for="translateKey"
+            >Google API key <small>(optional)</small></label
+          ><input
+            id="translateKey"
+            name="translateKey"
+            type="password"
+            autocomplete="off"
+          />
+          <p class="hint" id="translateKey-hint"></p>
+          <label for="modelUrl">Local model address</label
           ><input
             id="modelUrl"
             name="modelUrl"
             type="url"
             placeholder="http://127.0.0.1:1234/v1"
-          /><label for="modelName">Model name</label
+          /><label for="modelName">Local model name</label
           ><input id="modelName" name="modelName" />
         </fieldset>
         <p id="settings-result" role="status" aria-live="polite"></p>

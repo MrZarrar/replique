@@ -10,7 +10,8 @@ The project uses Node.js 22.23.2 or later, JavaScript ES modules and built-in SQ
 | `src/store.mjs` | SQLite collection, duplicate identity, examples and delivery receipts |
 | `src/french.mjs` | Phrase-note parser and built-in French catalogue |
 | `src/integrations.mjs` | Noctis Palace and AnkiConnect adapters |
-| `src/enrichment.mjs` | Optional local text-only tutor |
+| `src/enrichment.mjs` | Optional text-only tutor: local model, Codex or Claude CLI |
+| `src/translate.mjs` | Google Translate lookups |
 | `public/` | Collection search, capture forms, pairing and sync status |
 | `extension/` | Subtitle capture, contextual selection, overlay and replay |
 
@@ -44,8 +45,18 @@ Inbound reconciliation reads paginated French-tagged thoughts and entries linked
 
 Anki uses the configured [AnkiConnect version 6 API](https://raw.githubusercontent.com/FooSoft/anki-connect/master/README.md). It creates the configured deck (default Réplique) and the Palace French v1 note type with Understand French and Use French templates. Stable PalaceId identifies the note. The note type, the PalaceId field, the `.palace-french` data folder and the Noctis managed tag keep the earlier project name so existing collections and review history stay connected. Repeated delivery updates note fields, preserving existing Anki cards and review history. Multiple matching notes produce an error. A missing note is added again. Anki reviews are not imported into this database.
 
-## Optional tutor and remaining work
+## Model, lookups and remote settings
 
-The tutor accepts only a loopback HTTP(S) OpenAI-compatible endpoint. It sends bounded capture text or selected French/context to `/chat/completions`, asks for JSON and validates usable items. It exposes no tools. Failures retain catalogue/manual paths. Batch capture preserves resolved French and English pairs. The tutor supplies missing translations for unresolved material.
+`makeTutor(choice, settings)` returns `ask(task, input)` for one of `TUTOR_CHOICES`. `local` accepts only a loopback HTTP(S) OpenAI-compatible endpoint and calls `/chat/completions` with a 45 second timeout. `codex:<model>` runs `codex exec --model <model> --skip-git-repo-check -s read-only -o <file> -` and `claude:<model>` runs `claude -p --model <model> --output-format json --tools "" --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence`. Both start without a shell in a fresh empty temporary folder, take the prompt on standard input only, strip API-key variables from the child environment, never use `--bare`, and are killed with their process tree after 120 seconds. All backends share one prompt and one item validator, so the answer shape is identical. The runner is injectable for tests.
+
+`translate()` calls Cloud Translation v2 when a key is set, otherwise the free web endpoint, and returns the sentence translation with English alternatives. `explain` answers from the catalogue first. With `lookup` set to `google` it translates the selection and, when different, the whole line. With `tutor` it asks the model. Translation failures keep the catalogue and previous captures.
+
+Reconcile now runs in this order: read remote settings, import dumps, build cards, deliver, publish status. Card building asks the tutor for up to 10 entries without `enrichedWith`, merges only context, prompt and variants through `store.enrich`, and records the choice in `enrichedWith`. `store.edit` sets `enrichedWith` to `manual` so edits are never overwritten. Three failures end the round. Phrase dumps keep the tutor path and send lines still without a meaning (up to 30) to Google Translate.
+
+Noctis writes the managed, archived thought `settingsEntryId` with `{ tutor, lookup, deck }`. Precedence is environment, then Noctis, then the saved value, and invalid values are ignored. Clients rebuild only when an effective value changes. Réplique writes `statusEntryId` with the effective settings, Anki state and entry counts, skipping unchanged writes for ten minutes. Neither entry is imported as a phrase dump.
+
+## Remaining work
+
+Failures retain catalogue/manual paths. Batch capture preserves resolved French and English pairs.
 
 See the README for configuration. Imports are additive. Repeated encounters retain the original meaning and variations. Deploying the service across devices remains future work. Anki schedules reviews.

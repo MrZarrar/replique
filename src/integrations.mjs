@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 export const frenchBookId = "019afe8d-e000-7cc0-87c7-94e3a18ba77a";
+// Noctis writes the settings entry; Réplique writes the status entry. Both are archived and managed.
+export const settingsEntryId = "019afe8d-e000-7cc0-87c7-94e3a18ba77b";
+export const statusEntryId = "019afe8d-e000-7cc0-87c7-94e3a18ba77c";
 // Keep the local/Anki identity stable and expose a sortable UUIDv7 to Noctis.
 export function palaceEntryId(entry) {
   const stamp = Date.parse(entry.createdAt).toString(16).padStart(12, "0");
@@ -191,6 +194,45 @@ export async function syncPalace(entry, api) {
   return (await savePalace(api, remoteId, contents, current?.contentHash))
     .contentHash;
 }
+// Remote settings written from Noctis. Null when the entry is missing or its body is not a JSON object.
+export async function readRemoteSettings(api) {
+  const entry = await api("GET", "/palace/entries/" + settingsEntryId);
+  if (!entry) return null;
+  try {
+    const data = JSON.parse(entry.body);
+    if (data && typeof data === "object" && !Array.isArray(data)) return data;
+  } catch {}
+  return null;
+}
+// Health for Noctis. Skips the write when only updatedAt would change within ten minutes.
+export async function publishStatus(api, status, now = new Date()) {
+  const current = await api("GET", "/palace/entries/" + statusEntryId);
+  if (current && !current.tags.includes(managed))
+    throw new Error("The Réplique status entry was changed in the Palace.");
+  if (current) {
+    try {
+      const { updatedAt, ...before } = JSON.parse(current.body);
+      if (
+        now - Date.parse(updatedAt) < 600000 &&
+        JSON.stringify(before) === JSON.stringify(status)
+      )
+        return;
+    } catch {}
+  }
+  await savePalace(
+    api,
+    statusEntryId,
+    {
+      ...baseContents,
+      archived: true,
+      kind: "thought",
+      title: "Réplique status",
+      body: JSON.stringify({ updatedAt: now.toISOString(), ...status }),
+      tags: ["replique-status", managed],
+    },
+    current?.contentHash,
+  );
+}
 export async function visitImports(api, visit) {
   for (const query of ["kind=thought&query=french", "bookId=" + frenchBookId]) {
     let cursor = "";
@@ -202,7 +244,12 @@ export async function visitImports(api, visit) {
           (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
       );
       for (const entry of page.entries) {
-        if (entry.sensitive || entry.archived || entry.tags.includes(managed))
+        if (
+          entry.sensitive ||
+          entry.archived ||
+          entry.tags.includes(managed) ||
+          [settingsEntryId, statusEntryId].includes(entry.id)
+        )
           continue;
         if (
           entry.tags.some((t) => t.toLowerCase() === "french") ||

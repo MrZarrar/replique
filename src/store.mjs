@@ -149,6 +149,7 @@ export function openCollection(path) {
               .filter(Boolean)
               .slice(0, 12)
           : current.variants,
+        enrichedWith: "manual",
         version: current.version + 1,
       });
       for (const target of ["anki", "palace"])
@@ -158,6 +159,35 @@ export function openCollection(path) {
         JSON.stringify(current),
         id,
       );
+      return current;
+    },
+    // Model-written context, prompt and variants. Never touches french or meaning, never overwrites
+    // an edited entry, and fills rather than replaces what the entry already has.
+    enrich(id, input, choice) {
+      const current = store.get(id);
+      if (!current || current.enrichedWith) return null;
+      const prompt = clean(input.prompt);
+      const placeholder =
+        !current.prompt ||
+        current.prompt === current.meaning ||
+        current.prompt.startsWith("How would you say");
+      Object.assign(current, {
+        context: current.context || clean(input.context),
+        prompt: placeholder && prompt ? prompt : current.prompt,
+        variants: [
+          ...new Map(
+            [...current.variants, ...(input.variants ?? [])]
+              .map((x) => clean(x, 250))
+              .filter(Boolean)
+              .map((x) => [key(x), x]),
+          ).values(),
+        ].slice(0, 12),
+        enrichedWith: choice,
+        version: current.version + 1,
+      });
+      for (const target of ["anki", "palace"])
+        current.sync[target].status = "pending";
+      update(current);
       return current;
     },
     settings() {

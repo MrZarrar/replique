@@ -324,12 +324,33 @@ el("copy").onclick = async () => {
       "Key selected. Use your device’s Copy command.";
   }
 };
-const plainFields = ["noctisUrl", "ankiUrl", "deck", "modelUrl", "modelName"];
-const secretFields = ["noctisToken", "ankiKey"];
-function fillSettings(settings) {
+const plainFields = [
+  "noctisUrl",
+  "ankiUrl",
+  "deck",
+  "modelUrl",
+  "modelName",
+  "tutor",
+  "lookup",
+];
+const secretFields = ["noctisToken", "ankiKey", "translateKey"];
+const lockedText = (state) =>
+  state.source === "noctis"
+    ? "Set in Noctis."
+    : state.locked
+      ? "Set by an environment variable."
+      : "";
+function fillChoices(choices = []) {
+  if (choices.length)
+    el("tutor").replaceChildren(...choices.map((c) => new Option(c.label, c.id)));
+}
+function fillSettings(settings, choices) {
+  fillChoices(choices);
   for (const name of plainFields) {
     el(name).value = settings[name]?.value || "";
     el(name).disabled = !!settings[name]?.locked;
+    const hint = el(name + "-hint");
+    if (hint) hint.textContent = lockedText(settings[name] || {});
   }
   for (const name of secretFields) {
     const state = settings[name] || {};
@@ -337,7 +358,7 @@ function fillSettings(settings) {
     el(name).disabled = !!state.locked;
     el(name).placeholder = state.set ? "Saved. Type to replace." : "";
     el(name + "-hint").textContent = state.locked
-      ? "Set by an environment variable."
+      ? lockedText(state)
       : state.set
         ? "Saved on this computer. Leave blank to keep it."
         : "";
@@ -349,8 +370,8 @@ const describeChecks = (checks) =>
     .map(([name, state]) => checkLabels[name] + ": " + state)
     .join("\n");
 bind("connections", "click", async () => {
-  const { settings } = await api("settings");
-  fillSettings(settings);
+  const { settings, choices } = await api("settings");
+  fillSettings(settings, choices);
   el("settings-result").textContent = "Checking connections…";
   el("settings").showModal();
   try {
@@ -368,7 +389,7 @@ bind("settings-form", "submit", async () => {
   el("settings-result").textContent = "Saving and checking…";
   try {
     const result = await api("settings", body);
-    fillSettings(result.settings);
+    fillSettings(result.settings, result.choices);
     el("settings-result").textContent =
       "Saved.\n" + describeChecks(result.checks);
   } catch (error) {

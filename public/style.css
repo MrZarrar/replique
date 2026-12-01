@@ -113,6 +113,7 @@ small,
 }
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -141,6 +142,7 @@ label {
   font-weight: 600;
 }
 input,
+select,
 textarea {
   display: block;
   width: 100%;
@@ -246,6 +248,7 @@ button:disabled {
 button:focus-visible,
 summary:focus-visible,
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
   outline: 3px solid #ad6127;

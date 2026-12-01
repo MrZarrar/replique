@@ -19,7 +19,7 @@ Je te tiens au courant = I'll keep you posted
 Ça te dit ? = Fancy it?
 ```
 
-Open an expression to see its source and recall prompt. Repeated encounters with the same wording and meaning add sources to the existing entry. Offline lookups use a small built-in French catalogue, your saved meanings and manual input. For open-ended contextual explanations, configure a local model below.
+Open an expression to see its source and recall prompt. Repeated encounters with the same wording and meaning add sources to the existing entry. Offline lookups use a small built-in French catalogue, your saved meanings and manual input. For contextual explanations and card building, choose a model below.
 
 ## Watch with French subtitles
 
@@ -37,8 +37,18 @@ The environment variables below do the same job and take precedence over saved v
 | --- | --- | --- |
 | Thought Palace | `PALACE_NOCTIS_URL`, `PALACE_NOCTIS_TOKEN` | Imports phrase dumps and publishes a **French** book with linked expression quotes. The configured core needs Palace write access. |
 | Anki Desktop | `PALACE_ANKI_URL` (normally `http://127.0.0.1:8765`), optional `PALACE_ANKI_KEY`, `PALACE_ANKI_DECK` (default `Réplique`) | Uses the running profile's AnkiConnect v6 endpoint. Notes made in an earlier deck stay there and keep updating. A note has separate comprehension and production cards. Later examples update the note in place. |
-| Local tutor | `PALACE_MODEL_URL` (for example `http://127.0.0.1:1234/v1`), `PALACE_MODEL_NAME` | Uses a loaded local chat model supporting JSON responses to explain uncatalogued expressions or interpret rough notes. |
+| Model | `PALACE_TUTOR` (`off`, `local`, `codex:gpt-6-luna`, `codex:gpt-6.1-terra`, `codex:gpt-6.1-sol` or `claude:claude-sonnet-5-5`), `PALACE_LOOKUP` (`google` or `tutor`, default `google`) | Builds the Anki cards and interprets rough phrase dumps. Defaults to `local` when a local model is set, otherwise `off`. See [Choosing the model](#choosing-the-model). |
+| Local model | `PALACE_MODEL_URL` (for example `http://127.0.0.1:1234/v1`), `PALACE_MODEL_NAME` | A loaded LM Studio chat model that supports JSON responses. Used when the model choice is `local`. |
+| Google Translate | Optional `PALACE_TRANSLATE_KEY` | A Cloud Translation API key. Without one, lookups use Google's free web endpoint, which is unofficial and can be rate limited. |
 | Storage | Optional `PALACE_DATA_PATH` | Defaults to `.palace-french/collection.sqlite` in the user's home folder. |
+
+### Choosing the model
+
+Pick the model in **Connections**. The local LM Studio model, the Codex models (GPT-6 Luna, GPT-6.1 Terra, GPT-6.1 Sol) and Claude Sonnet 5.5 are available. Codex and Claude run through the `codex` and `claude` command line tools you are already signed in to, so they use your ChatGPT or Claude subscription. Réplique never uses an API key for them and does not pass `claude --bare`. Each call runs in an empty temporary folder with no tools, and the prompt travels on standard input.
+
+Subtitle and selection lookups use Google Translate by default, which is fast and needs no model. Choose **The model** for lookups to get contextual explanations instead. The model always builds the cards: for each new expression it fills the usage context, a recall prompt and up to six variants, keeping your French and meaning unchanged. An expression you edit yourself is left alone. It also interprets phrase dumps. When it is off or fails, Google translates the lines that have no meaning.
+
+From a French room in Noctis Thought Palace the same model, lookup and deck settings can be changed remotely. Those fields then show **Set in Noctis**, and an environment variable still wins. Réplique publishes its health back to a hidden Palace entry for Noctis.
 
 For Anki, install the add-on and keep the intended desktop profile open. Anki owns the review schedule. [AnkiConnect setup](https://github.com/FooSoft/anki-connect#install-and-run)
 

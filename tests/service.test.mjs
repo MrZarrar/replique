@@ -4,6 +4,9 @@ import { createService } from "../src/server.mjs";
 test("a local session captures notes, keeps sources, rejects other sites and reports unconfigured destinations", async (t) => {
   const service = createService({
     dbPath: ":memory:",
+    translate: async () => {
+      throw new Error("offline");
+    },
     tutor: async () => [
       { french: "Ça marche", meaning: "an invented gloss" },
       { french: "Où sont mes clés ?", meaning: "Where are my keys?" },
@@ -87,6 +90,9 @@ test("a local session captures notes, keeps sources, rejects other sites and rep
 test("connections save without exposing secrets, honour the environment, and edits keep the entry id", async (t) => {
   const service = createService({
     dbPath: ":memory:",
+    translate: async () => {
+      throw new Error("offline");
+    },
     env: { PALACE_ANKI_DECK: "From env" },
   });
   await service.listen(0);
@@ -113,7 +119,11 @@ test("connections save without exposing secrets, honour the environment, and edi
   assert.equal(r.status, 200);
   assert.ok(!JSON.stringify(r.data).includes("secret-owner-token"));
   assert.deepEqual(r.data.settings.noctisToken, { set: true, locked: false });
-  assert.deepEqual(r.data.settings.deck, { value: "From env", locked: true });
+  assert.deepEqual(r.data.settings.deck, {
+    value: "From env",
+    locked: true,
+    source: "env",
+  });
   assert.match(r.data.checks.palace, /^error/);
   r = await call("/api/settings", { noctisToken: "" });
   assert.equal(r.data.settings.noctisToken.set, true);

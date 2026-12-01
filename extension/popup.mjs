@@ -79,6 +79,7 @@ async function current() {
     url: sourceUrl,
   };
   el("line").textContent = cue.line;
+  el("lineMeaning").hidden = true;
   choose(
     video.selection && cue.line.includes(video.selection)
       ? video.selection
@@ -119,6 +120,12 @@ async function explain() {
         ),
     ),
   );
+  el("lineMeaning").textContent = data.lineMeaning || "";
+  el("lineMeaning").hidden = !data.lineMeaning;
+  el("alternatives").textContent = data.alternatives?.length
+    ? "Also: " + data.alternatives.join(", ")
+    : "";
+  el("alternatives").hidden = !data.alternatives?.length;
   el("meaning").value = data.meaning || "";
   el("context").value = data.context || "";
   el("variants").textContent = data.variants?.length

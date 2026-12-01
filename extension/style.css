@@ -84,3 +84,9 @@ footer,
 [hidden] {
   display: none !important;
 }
+
+.small {
+  font-size: 12px;
+  opacity: 0.8;
+  margin: 2px 0 6px;
+}

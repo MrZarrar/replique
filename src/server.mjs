@@ -11,8 +11,11 @@ import {
   ankiClient,
   palaceClient,
   visitImports,
+  readRemoteSettings,
+  publishStatus,
 } from "./integrations.mjs";
-import { localTutor } from "./enrichment.mjs";
+import { makeTutor, isTutorChoice, TUTOR_CHOICES } from "./enrichment.mjs";
+import { translate as googleTranslate } from "./translate.mjs";
 import { explainFrench, parseDump } from "./french.mjs";
 
 const assets = new Map([
@@ -52,8 +55,20 @@ const connectionFields = {
   deck: "PALACE_ANKI_DECK",
   modelUrl: "PALACE_MODEL_URL",
   modelName: "PALACE_MODEL_NAME",
+  tutor: "PALACE_TUTOR",
+  lookup: "PALACE_LOOKUP",
+  translateKey: "PALACE_TRANSLATE_KEY",
 };
-const secretFields = new Set(["noctisToken", "ankiKey"]);
+const secretFields = new Set(["noctisToken", "ankiKey", "translateKey"]);
+// Settings Noctis may change remotely, and the values each one accepts.
+const remoteFields = ["tutor", "lookup", "deck"];
+const accepts = (name, value) =>
+  !!value &&
+  (name === "tutor"
+    ? isTutorChoice(value)
+    : name === "lookup"
+      ? ["google", "tutor"].includes(value)
+      : true);
 
 export function connect(values) {
   for (const [name, label] of [
@@ -69,12 +84,11 @@ export function connect(values) {
       throw new InputError(label + " needs an http or https address.");
   }
   let tutor = null;
-  if (values.modelUrl && values.modelName)
-    try {
-      tutor = localTutor(values.modelUrl, values.modelName);
-    } catch (e) {
-      throw new InputError(e.message);
-    }
+  try {
+    tutor = makeTutor(values.tutor, values);
+  } catch (e) {
+    throw new InputError(e.message);
+  }
   return {
     anki: values.ankiUrl ? ankiClient(values.ankiUrl, values.ankiKey) : null,
     palace:
@@ -82,6 +96,8 @@ export function connect(values) {
         ? palaceClient(values.noctisUrl, values.noctisToken)
         : null,
     tutor,
+    lookup: values.lookup === "tutor" ? "tutor" : "google",
+    translate: (text) => googleTranslate(text, { apiKey: values.translateKey }),
     deck: values.deck || undefined,
   };
 }
@@ -91,6 +107,7 @@ export function createService({
   anki: ankiOverride,
   palace: palaceOverride,
   tutor: tutorOverride,
+  translate: translateOverride,
   deck: deckOverride,
   env = {},
 } = {}) {
@@ -99,37 +116,51 @@ export function createService({
   const store = openCollection(dbPath),
     pairingToken = store.token();
   const fromEnv = (name) => clean(env[connectionFields[name]] ?? "", 4000);
-  const effective = (saved = store.settings()) =>
-    Object.fromEntries(
-      Object.keys(connectionFields).map((name) => [
-        name,
-        fromEnv(name) || clean(saved[name] ?? "", 4000),
-      ]),
+  // Settings Noctis last published. Environment wins over Noctis, Noctis wins over the saved value.
+  let remote = {};
+  function pick(name, saved) {
+    const fromEnvironment = fromEnv(name);
+    if (accepts(name, fromEnvironment))
+      return { value: fromEnvironment, source: "env" };
+    if (remote[name]) return { value: remote[name], source: "noctis" };
+    const local = clean(saved[name] ?? "", 4000);
+    return { value: accepts(name, local) ? local : "", source: "local" };
+  }
+  function effective(saved = store.settings()) {
+    const values = Object.fromEntries(
+      Object.keys(connectionFields).map((name) => [name, pick(name, saved).value]),
     );
+    values.tutor ||= values.modelUrl && values.modelName ? "local" : "off";
+    values.lookup ||= "google";
+    return values;
+  }
   // Clients passed in directly (tests and fixtures) take precedence over settings.
   const overrides = Object.fromEntries(
     Object.entries({
       anki: ankiOverride,
       palace: palaceOverride,
       tutor: tutorOverride,
+      translate: translateOverride,
       deck: deckOverride,
     }).filter(([, value]) => value !== undefined),
   );
-  let { anki, palace, tutor, deck } = {
+  let { anki, palace, tutor, lookup, translate, deck } = {
     ...connect(effective()),
     ...overrides,
   };
   function describeSettings() {
-    const saved = store.settings();
+    const saved = store.settings(),
+      shown = effective(saved);
     return Object.fromEntries(
       Object.keys(connectionFields).map((name) => {
-        const locked = !!fromEnv(name);
-        const value = locked ? fromEnv(name) : clean(saved[name] ?? "", 4000);
+        const { value: picked, source } = pick(name, saved);
+        const locked = source !== "local";
+        const value = locked || secretFields.has(name) ? picked : shown[name];
         return [
           name,
           secretFields.has(name)
-            ? { set: !!value, locked }
-            : { value, locked },
+            ? { set: !!value, locked, ...(locked && { source }) }
+            : { value, locked, ...(locked && { source }) },
         ];
       }),
     );
@@ -138,8 +169,10 @@ export function createService({
     const saved = { ...store.settings() };
     const clear = Array.isArray(body.clear) ? body.clear : [];
     for (const name of Object.keys(connectionFields)) {
-      if (fromEnv(name)) continue;
+      if (pick(name, saved).source !== "local") continue;
       const value = clean(body[name] ?? "", 4000);
+      if (value && !secretFields.has(name) && !accepts(name, value))
+        throw new InputError("Choose one of the listed options for " + name + ".");
       if (secretFields.has(name)) {
         if (clear.includes(name)) delete saved[name];
         else if (value) saved[name] = value;
@@ -150,24 +183,28 @@ export function createService({
     }
     const next = { ...connect(effective(saved)), ...overrides };
     store.saveSettings(saved);
-    ({ anki, palace, tutor, deck } = next);
+    ({ anki, palace, tutor, lookup, translate, deck } = next);
     for (const entry of store.list())
       for (const target of ["anki", "palace"])
         if (entry.sync[target].status === "failed")
           store.mark(entry, target, "pending", entry.sync[target].error);
     schedule();
-    return { settings: describeSettings(), checks: await checkConnections() };
-  }
-  async function checkConnections() {
-    const check = async (client, probe) => {
-      if (!client) return "off";
-      try {
-        await probe(client);
-        return "connected";
-      } catch (e) {
-        return "error: " + clean(e.message, 200);
-      }
+    return {
+      settings: describeSettings(),
+      choices: TUTOR_CHOICES,
+      checks: await checkConnections(),
     };
+  }
+  const check = async (client, probe) => {
+    if (!client) return "off";
+    try {
+      await probe(client);
+      return "connected";
+    } catch (e) {
+      return "error: " + clean(e.message, 200);
+    }
+  };
+  async function checkConnections() {
     return {
       anki: await check(anki, (rpc) => rpc("version", {})),
       palace: await check(palace, (api) =>
@@ -186,6 +223,7 @@ export function createService({
     if (typeof text !== "string" || !text.trim())
       throw new InputError("Paste one or more phrases.");
     let { items, issues } = parseDump(text);
+    let tutorFailed = false;
     if (
       tutor &&
       (issues.length || !items.length || items.some((x) => !x.meaning))
@@ -213,11 +251,24 @@ export function createService({
             issues = [];
         }
       } catch {
-        issues.push(
-          "Local tutor unavailable. Add an English meaning to unresolved lines.",
-        );
+        tutorFailed = true;
       }
     }
+    // Lines still without a meaning (no tutor, or it failed) go to Google Translate.
+    const missing = items.filter((item) => !item.meaning).slice(0, 30);
+    await Promise.allSettled(
+      missing.map(async (item) => {
+        const { meaning } = await translate(item.french);
+        if (meaning && key(meaning) !== key(item.french)) {
+          item.meaning = meaning;
+          item.prompt = 'How would you say "' + meaning + '" in French?';
+        }
+      }),
+    );
+    if (tutorFailed && items.some((item) => !item.meaning))
+      issues.push(
+        "The model is unavailable. Add an English meaning to unresolved lines.",
+      );
     const entries = [];
     for (const item of items) {
       if (!item.meaning) {
@@ -238,8 +289,82 @@ export function createService({
     return { entries, issues };
   }
 
+  // Pull the settings Noctis published. Rebuild the clients only when an effective value changes.
+  async function refreshRemote() {
+    if (!palace) {
+      remote = {};
+      return;
+    }
+    let data;
+    try {
+      data = await readRemoteSettings(palace);
+    } catch {
+      return; // Keep the last known values while the Palace is unreachable.
+    }
+    const next = {};
+    for (const name of remoteFields) {
+      const value = clean(data?.[name] ?? "", 200);
+      if (accepts(name, value)) next[name] = value;
+    }
+    const view = () => JSON.stringify(remoteFields.map((n) => effective()[n]));
+    const before = view();
+    remote = next;
+    if (view() !== before)
+      ({ anki, palace, tutor, lookup, translate, deck } = {
+        ...connect(effective()),
+        ...overrides,
+        palace,
+      });
+  }
+  // Ask the model to fill context, recall prompt and variants for entries it has not seen.
+  async function enrichEntries() {
+    const choice = effective().tutor;
+    let failures = 0;
+    for (const entry of store
+      .list()
+      .filter((e) => !e.enrichedWith)
+      .slice(0, 10)) {
+      if (closed || failures >= 3) break;
+      try {
+        const [item] = await tutor(
+          "Keep the given French and its meaning exactly. Write short usage context or register, a recall prompt that elicits the French without revealing it, and up to 6 variants with meanings. Return {\"items\":[one item]}.",
+          {
+            french: entry.french,
+            meaning: entry.meaning,
+            examples: entry.examples.slice(0, 3).map((e) => e.line),
+          },
+        );
+        if (item) store.enrich(entry.id, item, choice);
+      } catch {
+        failures++;
+      }
+    }
+  }
+  async function publishHealth() {
+    const configured = ["palace", "anki"].filter((t) => ({ palace, anki })[t]);
+    const entries = store.list();
+    const count = (status) =>
+      entries.filter((e) => configured.some((t) => e.sync[t].status === status))
+        .length;
+    const choices = effective();
+    try {
+      await publishStatus(palace, {
+        tutor: choices.tutor,
+        lookup: choices.lookup,
+        deck: deck || "Réplique",
+        anki: await check(anki, (rpc) => rpc("version", {})),
+        entries: entries.length,
+        pending: count("pending"),
+        failed: count("failed"),
+        unresolved: store.importIssues().length,
+      });
+    } catch {
+      /* Health is best effort and must not stall sync. */
+    }
+  }
   async function reconcile() {
     lastImportError = "";
+    await refreshRemote();
     if (palace)
       try {
         await visitImports(palace, async (e) => {
@@ -252,6 +377,7 @@ export function createService({
       } catch (e) {
         lastImportError = e.message;
       }
+    if (tutor) await enrichEntries();
     for (const entry of store.list()) {
       for (const [target, client, send] of [
         ["palace", palace, syncPalace],
@@ -266,6 +392,7 @@ export function createService({
         }
       }
     }
+    if (palace) await publishHealth();
   }
   function sync() {
     dirty = true;
@@ -290,7 +417,9 @@ export function createService({
     if (!clean(text)) throw new InputError("Select an expression to look up.");
     let result = explainFrench(text, line);
     const previous = store.matching(text);
-    if (tutor) {
+    let lineMeaning = "",
+      alternatives = [];
+    if (lookup === "tutor" && tutor) {
       try {
         const [value] = await tutor(
           'Explain the selected French in this subtitle. Preserve the selected wording. Return {"items":[one item]}.',
@@ -300,6 +429,15 @@ export function createService({
       } catch {
         /* The dictionary and previous captures remain available. */
       }
+    } else if (lookup === "google") {
+      const whole = clean(line) && key(line) !== key(text);
+      const [picked, full] = await Promise.all([
+        translate(text).catch(() => null),
+        whole ? translate(line).catch(() => null) : null,
+      ]);
+      if (!result.meaning && picked?.meaning) result.meaning = picked.meaning;
+      alternatives = picked?.alternatives ?? [];
+      lineMeaning = full?.meaning ?? "";
     }
     if (!result.meaning && previous.length === 1) {
       const { meaning, context, prompt, variants } = previous[0];
@@ -307,6 +445,8 @@ export function createService({
     }
     return {
       ...result,
+      lineMeaning,
+      alternatives,
       known: previous.some((e) => key(e.meaning) === key(result.meaning)),
       previous: previous.map((e) => ({
         id: e.id,
@@ -393,7 +533,10 @@ export function createService({
           return json(200, { entries: store.list() });
         if (path === "/api/health") return json(200, { ok: true });
         if (path === "/api/settings")
-          return json(200, { settings: describeSettings() });
+          return json(200, {
+            settings: describeSettings(),
+            choices: TUTOR_CHOICES,
+          });
         if (path === "/api/connections")
           return json(200, { checks: await checkConnections() });
         if (path === "/api/status")
