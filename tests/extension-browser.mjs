@@ -1,32 +1,35 @@
 // Run with Playwright installed and its Chromium downloaded.
 import assert from 'node:assert/strict';
+import { createService } from '../src/server.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const extension = fileURLToPath(new URL('../extension', import.meta.url));
-const context = await chromium.launchPersistentContext('', {
-  channel:'chromium', headless:true,
-  args:['--disable-extensions-except=' + extension, '--load-extension=' + extension]
-});
+const service = createService({dbPath:':memory:'});
+await service.listen(43117);
+let context;
 try {
+  context = await chromium.launchPersistentContext('', {
+    channel:'chromium', headless:true,
+    args:['--disable-extensions-except=' + extension, '--load-extension=' + extension]
+  });
   const page = await context.newPage();
   await page.goto('chrome://extensions');
   const id = await page.locator('extensions-item').filter({hasText:'Palace French'}).getAttribute('id');
   assert.ok(id);
   const settings = await context.newPage();
   const root = 'chrome-extension://' + id;
-  let saved;
-  await context.route('http://127.0.0.1:43117/api/**', async route => {
-    assert.equal(route.request().headers().authorization, 'Bearer test-only');
-    const path = new URL(route.request().url()).pathname;
-    const body = route.request().postDataJSON();
-    const data = path.endsWith('explain') ? { french:body.text, meaning:'works', variants:['marcher'], context:'A plan succeeds.', prompt:'What works?', known:true, previous:[{id:'existing-test',meaning:'earlier sense',example:{line:'old line',title:'earlier film'}}] } : {};
-    if (path.endsWith('entries')) saved = body;
-    await route.fulfill({json:data});
-  });
+  const app = await context.newPage();
+  await app.goto(service.url);
+  await app.getByRole('button',{name:'Pair extension'}).click();
+  const pairing = await app.getByLabel('Pairing key').inputValue();
+  assert.ok(pairing.length >= 24);
+  const forbidden = await fetch(service.url + '/api/entries',{headers:{Authorization:'Bearer ' + pairing}});
+  assert.equal(forbidden.status,403,'The browser extension key must not allow listing the whole collection.');
+  await app.getByRole('button',{name:'Close',exact:true}).click();
   await settings.goto(root + '/settings.html');
   await settings.waitForFunction(() => !!document.querySelector('form').onsubmit);
-  await settings.locator('#secret').fill('test-only');
+  await settings.locator('#secret').fill(pairing);
   await settings.getByText('Save settings').click();
   await settings.locator('#status').filter({hasText:/./}).waitFor();
   assert.equal(await settings.locator('#status').textContent(), 'Saved. Palace is reachable.');
@@ -75,17 +78,9 @@ try {
   assert.equal(await popup.locator('#line').textContent(), 'Ça marche.', await popup.locator('#status').textContent());
   await popup.locator('#expression').fill('marche');
   await popup.locator('#explain').click();
+  await popup.locator('#meaning').fill('works');
   await popup.locator('#save').click();
   await popup.getByText('Saved to Palace.').waitFor();
-  assert.deepEqual(saved.source, {line:'Ça marche.',title:'Fixture film',url:'http://127.0.0.1:43118/watch',at:0});
-  assert.equal(saved.scope, 'expression');
-  assert.equal(saved.french, 'marche');
-  await popup.locator('#whole').click();
-  await popup.locator('#explain').click();
-  await popup.locator('#save').click();
-  await popup.getByText('Saved to Palace.').waitFor();
-  assert.equal(saved.scope,'line');
-  assert.equal(saved.french,'Ça marche.');
   await popup.locator('#replay').click();
   await popup.getByText('Replaying the subtitle.').waitFor();
   await film.evaluate(async () => {
@@ -97,20 +92,34 @@ try {
   await film.bringToFront();
   await popup.locator('#overlay').click();
   const strip = film.getByRole('main',{name:'Palace study subtitles'});
-  await strip.getByText('marche.', {exact:true}).click();
-  await strip.getByRole('button',{name:'Send to Palace'}).click();
-  await strip.getByText('Saved to Palace.').waitFor();
-  assert.equal(saved.french,'marche');
-  assert.equal(saved.scope,'expression');
-  assert.equal(saved.source.title,'Fixture film');
-  await strip.getByRole('button',{name:'Add example'}).click();
-  await strip.getByText('Example added to the existing entry.').waitFor();
-  assert.equal(saved.existingId,'existing-test');
-  assert.equal(saved.source.line,'Ça marche.');
   await strip.getByRole('button',{name:'Study full line'}).click();
   await strip.getByRole('button',{name:'Send to Palace'}).click();
   await strip.getByText('Saved to Palace.').waitFor();
-  assert.equal(saved.french,'Ça marche.');
-  assert.equal(saved.scope,'line');
-  console.log('Chromium extension fixture passed: pairing, toolbar and in-player capture, expression and line saves, replay.');
-} finally { await context.close(); }
+
+  // A different scene contributes a second source to the existing expression.
+  await strip.getByRole('button',{name:'Back to video'}).click();
+  await film.evaluate(async () => {
+    const video = document.querySelector('video');
+    video.pause();
+    video.currentTime = 0.02;
+    await new Promise(resolve => video.addEventListener('seeked',resolve,{once:true}));
+    video.textTracks[0].cues[0].text = 'Tout marche bien.';
+    document.title = 'Second scene';
+  });
+  await strip.getByText('marche', {exact:true}).click();
+  await strip.getByRole('button',{name:'Add example'}).click();
+  await strip.getByText('Example added to the existing entry.').waitFor();
+
+  await app.close();
+  const reopened = await context.newPage();
+  await reopened.goto(service.url);
+  await reopened.getByRole('heading',{name:'Ça marche.',exact:true}).waitFor();
+  const entry = reopened.locator('article').filter({has:reopened.getByRole('heading',{name:'marche',exact:true})});
+  await entry.getByText('Details and sources').click();
+  assert.deepEqual(await entry.locator('blockquote p').allTextContents(), ['Ça marche.', 'Tout marche bien.']);
+  assert.equal(await entry.locator('blockquote a').count(),2);
+  const sources = await entry.locator('blockquote a').allTextContents();
+  assert.ok(sources[0].includes('Fixture film') && sources[1].includes('Second scene'));
+  assert.equal(await reopened.locator('#entries article').count(),2);
+  console.log('Chromium and Palace service passed: scoped pairing, expression and line capture, replay, second source and reopened collection.');
+} finally { await context?.close(); await service.close(); }
