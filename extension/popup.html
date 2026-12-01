@@ -1,13 +1,49 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study a subtitle</title><link rel="stylesheet" href="style.css"></head>
-<body><header><h1>Study a subtitle</h1><button id="settings">Settings</button></header>
-<p role="status" id="status"></p>
-<section id="study" hidden><p lang="fr" id="line" tabindex="0"></p>
-<label for="expression">Expression or full line</label><input lang="fr" id="expression">
-<div class="actions"><button id="whole">Use full line</button><button id="replay">Replay</button><button id="explain">Explain</button></div>
-<section id="detail" hidden><button id="suggestion" hidden></button><label for="meaning">Meaning</label><textarea id="meaning" rows="2"></textarea>
-<label for="context">Usage in this scene</label><textarea id="context" rows="2"></textarea>
-<p id="variants"></p><section id="previous" hidden><label for="encounter">Previous encounter</label><select id="encounter"></select> <button id="example">Add example</button></section><details id="hint"><summary>Recall hint</summary><p id="prompt"></p></details>
-<button id="save" class="primary">Send to Palace</button></section></section>
-<footer><button id="overlay">Toggle in-player study</button><button id="capture">Capture current subtitle</button></footer>
-<script type="module" src="popup.mjs"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Study a subtitle</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Study a subtitle</h1>
+      <button id="settings">Settings</button>
+    </header>
+    <p role="status" id="status"></p>
+    <section id="study" hidden>
+      <p lang="fr" id="line" tabindex="0"></p>
+      <label for="expression">Expression or full line</label
+      ><input lang="fr" id="expression" />
+      <div class="actions">
+        <button id="whole">Use full line</button
+        ><button id="replay">Replay</button
+        ><button id="explain">Explain</button>
+      </div>
+      <section id="detail" hidden>
+        <button id="suggestion" hidden></button
+        ><label for="meaning">Meaning</label
+        ><textarea id="meaning" rows="2"></textarea>
+        <label for="context">Usage in this scene</label
+        ><textarea id="context" rows="2"></textarea>
+        <p id="variants"></p>
+        <section id="previous" hidden>
+          <label for="encounter">Previous encounter</label
+          ><select id="encounter"></select>
+          <button id="example">Add example</button>
+        </section>
+        <details id="hint">
+          <summary>Recall hint</summary>
+          <p id="prompt"></p>
+        </details>
+        <button id="save" class="primary">Send to Palace</button>
+      </section>
+    </section>
+    <footer>
+      <button id="overlay">Toggle in-player study</button
+      ><button id="capture">Capture current subtitle</button>
+    </footer>
+    <script type="module" src="popup.mjs"></script>
+  </body>
+</html>

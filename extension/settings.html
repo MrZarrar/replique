@@ -1,5 +1,27 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Palace French settings</title><link rel="stylesheet" href="style.css"></head>
-<body><h1>Palace French settings</h1><form><label for="secret">Palace pairing secret</label><input type="password" id="secret" autocomplete="off">
-<label for="asb">asbplayer extension ID (optional)</label><input id="asb" pattern="[a-p]{32}" placeholder="From chrome://extensions">
-<label for="track">French track number in asbplayer</label><input type="number" id="track" min="0" max="99" required value="0">
-<label><input type="checkbox" id="hints"> Expand recall hints</label><button class="primary">Save settings</button></form><p role="status" id="status"></p><script type="module" src="settings.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Palace French settings</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Palace French settings</h1>
+    <form>
+      <label for="secret">Palace pairing secret</label
+      ><input type="password" id="secret" autocomplete="off" />
+      <label for="asb">asbplayer extension ID (optional)</label
+      ><input
+        id="asb"
+        pattern="[a-p]{32}"
+        placeholder="From chrome://extensions"
+      />
+      <label for="track">French track number in asbplayer</label
+      ><input type="number" id="track" min="0" max="99" required value="0" />
+      <label><input type="checkbox" id="hints" /> Expand recall hints</label
+      ><button class="primary">Save settings</button>
+    </form>
+    <p role="status" id="status"></p>
+    <script type="module" src="settings.mjs"></script>
+  </body>
+</html>

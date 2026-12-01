@@ -11,6 +11,7 @@ Capture requires a desktop browser video. The helper runs on the same computer a
 ## Upstream
 
 This independent client uses the documented asbplayer runtime port and JSON-RPC methods `initialize`, `approval-state` and `get-subtitles`. asbplayer is a separately installed AGPL-3.0-or-later project with some MIT-licensed portions. This directory contains no vendored upstream source. [Connection guide](https://docs.asbplayer.dev/docs/guides/external-extensions/) · [Protocol reference](https://docs.asbplayer.dev/docs/reference/external-api/) · [Upstream license](https://github.com/asbplayer/asbplayer/blob/main/LICENSE)
+
 ## Browser integration check
 
 With Playwright available to Node and its Chromium installed, run the following from the repository root. Close any Palace helper using port 43117 before starting the check.

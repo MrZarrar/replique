@@ -1,27 +1,45 @@
 export function timedCue(subtitles, seconds) {
-  const active = subtitles.filter(s => s.start <= seconds * 1000 && seconds * 1000 < s.end && s.text?.trim());
+  const active = subtitles.filter(
+    (s) =>
+      s.start <= seconds * 1000 && seconds * 1000 < s.end && s.text?.trim(),
+  );
   if (!active.length) return null;
-  return { line: active.map(s => s.text.trim()).join(' '), at: Math.min(...active.map(s => s.start)) / 1000 };
+  return {
+    line: active.map((s) => s.text.trim()).join(" "),
+    at: Math.min(...active.map((s) => s.start)) / 1000,
+  };
 }
 
 export function suggestedPhrase(match, text, line) {
   const phrase = match?.french;
-  return typeof phrase === 'string' && phrase !== text && line.includes(phrase) && phrase.includes(text) ? phrase : '';
+  return typeof phrase === "string" &&
+    phrase !== text &&
+    line.includes(phrase) &&
+    phrase.includes(text)
+    ? phrase
+    : "";
 }
 
 export function selectedScope(text, line) {
-  if (!text || !line.includes(text)) throw Error('Select words from the captured line.');
-  return text === line ? 'line' : 'expression';
+  if (!text || !line.includes(text))
+    throw Error("Select words from the captured line.");
+  return text === line ? "line" : "expression";
 }
 
 export async function asbSubtitles(rpc, trackNumber) {
-  let { state } = await rpc('initialize', { name: 'Palace French', version: '1.0.0' });
-  for (let tries = 0; state === 'pending' && tries < 10; tries++) {
-    await new Promise(resolve => setTimeout(resolve, 900));
-    ({ state } = await rpc('approval-state', {}));
+  let { state } = await rpc("initialize", {
+    name: "Palace French",
+    version: "1.0.0",
+  });
+  for (let tries = 0; state === "pending" && tries < 10; tries++) {
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    ({ state } = await rpc("approval-state", {}));
   }
-  if (state !== 'approved') throw Error('Open asbplayer, approve Palace French, then capture again.');
-  const { subtitles } = await rpc('get-subtitles', { trackNumbers: [trackNumber] });
+  if (state !== "approved")
+    throw Error("Open asbplayer, approve Palace French, then capture again.");
+  const { subtitles } = await rpc("get-subtitles", {
+    trackNumbers: [trackNumber],
+  });
   return subtitles;
 }
 
@@ -30,14 +48,18 @@ export async function readAsb(rpc, seconds, trackNumber) {
 }
 
 export function connectAsb(id) {
-  const port = chrome.runtime.connect(id, { name: 'asbplayer-external-v1' });
+  const port = chrome.runtime.connect(id, { name: "asbplayer-external-v1" });
   const pending = new Map();
-  port.onMessage.addListener(message => {
+  port.onMessage.addListener((message) => {
     const call = pending.get(message.id);
-    if (call) message.error ? call.reject(Error(message.error.message)) : call.resolve(message.result);
+    if (call)
+      message.error
+        ? call.reject(Error(message.error.message))
+        : call.resolve(message.result);
   });
   port.onDisconnect.addListener(() => {
-    const reason = chrome.runtime.lastError?.message || 'asbplayer disconnected.';
+    const reason =
+      chrome.runtime.lastError?.message || "asbplayer disconnected.";
     for (const call of pending.values()) call.reject(Error(reason));
   });
   return {
@@ -47,45 +69,82 @@ export function connectAsb(id) {
       let timer;
       return new Promise((resolve, reject) => {
         pending.set(requestId, { resolve, reject });
-        timer = setTimeout(() => reject(Error('asbplayer did not respond.')), 4000);
-        port.postMessage({ jsonrpc: '2.0', id: requestId, method, params });
-      }).finally(() => { clearTimeout(timer); pending.delete(requestId); });
-    }
+        timer = setTimeout(
+          () => reject(Error("asbplayer did not respond.")),
+          4000,
+        );
+        port.postMessage({ jsonrpc: "2.0", id: requestId, method, params });
+      }).finally(() => {
+        clearTimeout(timer);
+        pending.delete(requestId);
+      });
+    },
   };
 }
 
 // Injected into each permitted frame by chrome.scripting. Keep this function self-contained.
 export function inspectVideo(trackLanguage) {
-  const videos = [...document.querySelectorAll('video')];
-  const visible = videos.map((video, index) => {
-    const rect = video.getBoundingClientRect();
-    return { video, index, area: rect.width * rect.height };
-  }).filter(item => item.area > 0).sort((a,b) => b.area - a.area);
+  const videos = [...document.querySelectorAll("video")];
+  const visible = videos
+    .map((video, index) => {
+      const rect = video.getBoundingClientRect();
+      return { video, index, area: rect.width * rect.height };
+    })
+    .filter((item) => item.area > 0)
+    .sort((a, b) => b.area - a.area);
   if (!visible.length) return null;
   const { video, index, area } = visible[0];
   const seconds = video.currentTime;
-  const selection = window.getSelection()?.toString().trim() || '';
-  const tracks = [...video.textTracks].filter(t => ['captions', 'subtitles'].includes(t.kind));
-  const track = tracks.find(t => t.language.toLowerCase().startsWith(trackLanguage) && t.activeCues?.length)
-    || tracks.find(t => t.mode === 'showing' && t.activeCues?.length);
+  const selection = window.getSelection()?.toString().trim() || "";
+  const tracks = [...video.textTracks].filter((t) =>
+    ["captions", "subtitles"].includes(t.kind),
+  );
+  const track =
+    tracks.find(
+      (t) =>
+        t.language.toLowerCase().startsWith(trackLanguage) &&
+        t.activeCues?.length,
+    ) || tracks.find((t) => t.mode === "showing" && t.activeCues?.length);
   const cues = [...(track?.activeCues || [])];
-  const pieces = cues.map(c => c.getCueAsHTML?.().textContent || c.text || '').filter(Boolean);
-  let line = pieces.join(' ').trim();
-  let at = cues.length ? Math.min(...cues.map(c => c.startTime)) : seconds;
+  const pieces = cues
+    .map((c) => c.getCueAsHTML?.().textContent || c.text || "")
+    .filter(Boolean);
+  let line = pieces.join(" ").trim();
+  let at = cues.length ? Math.min(...cues.map((c) => c.startTime)) : seconds;
   if (!line) {
-    const selectors = ['.ytp-caption-segment', '.vjs-text-track-display .vjs-text-track-cue', '.shaka-text-container .shaka-text-wrapper', '.dss-subtitle-container'];
+    const selectors = [
+      ".ytp-caption-segment",
+      ".vjs-text-track-display .vjs-text-track-cue",
+      ".shaka-text-container .shaka-text-wrapper",
+      ".dss-subtitle-container",
+    ];
     for (const selector of selectors) {
-      line = [...document.querySelectorAll(selector)].filter(el => el.getClientRects().length).map(el => el.innerText?.trim()).filter(Boolean).join(' ');
+      line = [...document.querySelectorAll(selector)]
+        .filter((el) => el.getClientRects().length)
+        .map((el) => el.innerText?.trim())
+        .filter(Boolean)
+        .join(" ");
       if (line) break;
     }
     at = seconds;
   }
-  return { index, area, playing: !video.paused, seconds, line, at, selection, sourceId: video.currentSrc, frameUrl: location.href };
+  return {
+    index,
+    area,
+    playing: !video.paused,
+    seconds,
+    line,
+    at,
+    selection,
+    sourceId: video.currentSrc,
+    frameUrl: location.href,
+  };
 }
 
 export function replayVideo(index, seconds, sourceId, frameUrl) {
-  const video = document.querySelectorAll('video')[index];
-  if (!video || video.currentSrc !== sourceId || location.href !== frameUrl) throw Error('Capture the new video before replaying.');
+  const video = document.querySelectorAll("video")[index];
+  if (!video || video.currentSrc !== sourceId || location.href !== frameUrl)
+    throw Error("Capture the new video before replaying.");
   video.currentTime = seconds;
   return video.play().then(() => true);
 }
