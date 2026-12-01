@@ -1,7 +1,41 @@
 'use strict';
 const el = id => document.getElementById(id);
 let token = '';
+let pairingToken = '';
 let collection = [];
+const storageKey = 'palace-french.capture.v1';
+let saved = {draft:'',issues:[]};
+let importIssues = [];
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey));
+  if(typeof stored?.draft === 'string' && Array.isArray(stored.issues)) saved=stored;
+} catch {}
+function persist() {
+  try { localStorage.setItem(storageKey,JSON.stringify(saved)); }
+  catch { el('feedback').textContent='This browser could not keep the draft. Copy your notes before closing.'; }
+}
+el('dump').value=saved.draft;
+el('dump').addEventListener('input',()=>{saved.draft=el('dump').value;persist();});
+const missingPhrase = issue => /^Add a meaning for “(.+)”\.$/u.exec(issue)?.[1];
+function renderReview() {
+  const list=el('review-list');
+  list.replaceChildren();
+  for(const issue of new Set([...saved.issues,...importIssues])) {
+    const french=missingPhrase(issue);
+    if(french && collection.some(e=>e.french===french && e.meaning)) continue;
+    const row=node('li');
+    if(french) {
+      const button=node('button','Add meaning for '+french,'quiet');
+      button.type='button';
+      button.onclick=()=>{
+        mode(false); el('single').reset(); el('fr').value=french; el('en').focus();
+      };
+      row.append(button);
+    } else row.textContent=issue;
+    list.append(row);
+  }
+  el('review').hidden=!list.childElementCount;
+}
 function node(tag, text, className) {
   const child = document.createElement(tag);
   if (text) child.textContent = text;
@@ -32,11 +66,15 @@ function card(entry) {
   for(const example of entry.examples || []) {
     const quote = node('blockquote');
     if(example.line) quote.append(node('p',example.line));
-    if(example.title || example.url) {
-      const source = node('span',example.title || 'Original source','source');
+    const seconds=Number.isFinite(example.at) && example.at>=0 ? Math.floor(example.at) : null;
+    const timestamp=seconds===null ? '' : ' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    if(example.title || example.url || timestamp) {
+      const source = node('span',(example.title || 'Original source')+timestamp,'source');
       try {
         const url = new URL(example.url);
-        if(['https:','http:'].includes(url.protocol)) {
+        const sensitiveUrl=url.username || url.password || Array.from(url.searchParams.keys()).some(name=>/token|signature|credential|api[_-]?key|^sig$|^policy$|^key-pair-id$/iu.test(name));
+        if(['https:','http:'].includes(url.protocol) && !sensitiveUrl) {
+          if(seconds!==null && (/^(?:www\.|m\.|music\.)?youtube\.com$/iu.test(url.hostname) || url.hostname==='youtu.be')) url.searchParams.set('t',String(seconds)+'s');
           const link = node('a',source.textContent,'source');
           link.href=url.href; link.target='_blank'; link.rel='noopener noreferrer'; quote.append(link);
         } else quote.append(source);
@@ -65,12 +103,15 @@ function render() {
 }
 async function loadEntries() {
   collection = (await api('entries')).entries;
-  render();
+  render(); renderReview();
 }
 async function status() {
   try {
     const state = await api('status');
-    el('status').textContent = 'Anki ' + (state.anki ? 'connected' : 'offline') + ' · Thought Palace ' + (state.palace ? 'connected' : 'offline');
+    el('status').textContent = 'Anki ' + (state.anki ? 'configured' : 'off') + ' · Thought Palace ' + (state.palace ? 'configured' : 'off');
+    importIssues=(state.unresolved || []).flatMap(entry=>entry.issues || []);
+    if(state.importError) importIssues.unshift('Last import: '+state.importError);
+    renderReview();
   } catch { el('status').textContent='Sync status unavailable'; }
 }
 function mode(notes) {
@@ -90,7 +131,10 @@ function bind(id,event,work) {
 bind('notes','submit', async ()=>{
   const data = await api('capture',{text:el('dump').value});
   const issues = (data.issues || []).map(x=>typeof x==='string' ? x : x.message || 'One line needs review.');
+  saved.issues=[...new Set([...saved.issues.filter(issue=>missingPhrase(issue)),...issues])];
   if(!issues.length && data.entries?.length) el('dump').value='';
+  saved.draft=el('dump').value;
+  persist(); renderReview();
   const n=data.entries?.length || 0;
   el('feedback').textContent=['Saved ' + n + ' expression' + (n===1 ? '.' : 's.'),...issues].join('\n');
   await loadEntries();
@@ -99,6 +143,11 @@ bind('single','submit',async ()=>{
   const french=el('fr').value.trim(), meaning=el('en').value.trim();
   if(!french || !meaning) throw new Error('Enter a French expression and an English meaning.');
   await api('entries',{french,meaning,prompt:'How would you say "'+meaning+'" in French?',context:'',variants:[],scope:'expression',source:{title:el('source').value.trim(),line:el('line').value.trim()}});
+  const remaining=saved.issues.filter(issue=>missingPhrase(issue)!==french);
+  if(remaining.length<saved.issues.length && !remaining.length && el('dump').value===french) {
+    el('dump').value=''; saved.draft='';
+  }
+  saved.issues=remaining; persist();
   el('feedback').textContent='Saved ' + french + '.'; el('single').reset(); await loadEntries();
 });
 bind('sync','click',async ()=>{
@@ -106,13 +155,15 @@ bind('sync','click',async ()=>{
   el('feedback').textContent='Sync finished. Open an expression for its delivery status.';
 });
 bind('pair','click',async ()=>{
-  if(!token) token=(await api('session')).token;
-  el('key').value=token; el('copy-result').textContent=''; el('pairing').showModal();
+  const session=await api('session');
+  if(!session.pairingToken) throw new Error('The extension pairing key is unavailable. Restart the updated service and retry.');
+  pairingToken=session.pairingToken;
+  el('key').value=pairingToken; el('copy-result').textContent=''; el('pairing').showModal();
 });
 el('close').onclick=()=>el('pairing').close();
-el('pairing').addEventListener('close',()=>{el('key').value='';});
+el('pairing').addEventListener('close',()=>{el('key').value='';pairingToken='';});
 el('copy').onclick=async ()=>{
-  try {await navigator.clipboard.writeText(token); el('copy-result').textContent='Pairing key copied.';}
+  try {await navigator.clipboard.writeText(pairingToken); el('copy-result').textContent='Pairing key copied.';}
   catch {el('key').select(); el('copy-result').textContent='Key selected. Use your device’s Copy command.';}
 };
 async function start() {
