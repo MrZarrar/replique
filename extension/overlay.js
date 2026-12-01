@@ -1,6 +1,6 @@
 (async () => {
   if (globalThis.palaceFrenchClose) { globalThis.palaceFrenchClose(); return; }
-  const { inspectVideo, timedCue, selectedScope } = await import(chrome.runtime.getURL('capture.mjs'));
+  const { inspectVideo, timedCue, suggestedPhrase, selectedScope } = await import(chrome.runtime.getURL('capture.mjs'));
   const initial = inspectVideo('fr');
   if (!initial) return;
   const host = document.createElement('div');
@@ -13,7 +13,7 @@
     section{margin:6px 0} #back{float:right} label{display:block;margin:5px 0} input,textarea{width:100%;font:inherit} [hidden]{display:none!important}
   </style><main aria-label="Palace study subtitles"><button id="back" aria-label="Close study subtitles">×</button>
     <div id="words" lang="fr"></div><section><button id="full">Study full line</button> <button id="replay">Replay</button></section>
-    <section id="detail" hidden><strong id="term" lang="fr"></strong><label>Meaning<input id="meaning"></label>
+    <section id="detail" hidden><strong id="term" lang="fr"></strong> <button id="suggestion" hidden></button><label>Meaning<input id="meaning"></label>
     <label>Usage<textarea id="usage" rows="2"></textarea></label><div id="variants"></div>
     <details id="hint"><summary>Recall hint</summary><span id="prompt"></span></details>
     <div id="previous" hidden><label>Previous encounter<select id="encounter"></select></label><button id="example">Add example</button></div><button id="save">Send to Palace</button> <button id="resume">Back to video</button></section>
@@ -61,6 +61,7 @@
     captured.video.pause();
     locked = true;
     detail = null;
+    el('suggestion').hidden = true;
     el('detail').hidden = false;
     el('term').textContent = text;
     el('meaning').value = el('usage').value = el('prompt').textContent = el('variants').textContent = '';
@@ -70,6 +71,10 @@
     const data = await call('explain', {text,line:captured.line});
     if (revision !== request || closed) return;
     detail = {...data,french:text};
+    const phrase = suggestedPhrase(data.matchedExpression,text,captured.line);
+    el('suggestion').hidden = !phrase;
+    el('suggestion').textContent = 'Study ' + phrase;
+    el('suggestion').title = phrase ? data.matchedExpression.meaning || '' : '';
     const previous = data.previous || [];
     el('previous').hidden = !previous.length;
     el('encounter').replaceChildren(...previous.map(item => new Option(
@@ -94,6 +99,10 @@
     const selected = selection?.toString().trim();
     const word = e.target.closest('span')?.textContent.replace(/^[\p{P}]+|[\p{P}]+$/gu,'');
     if (selected || word) return study(selected || word);
+  });
+  trusted('suggestion','click',() => {
+    const phrase = suggestedPhrase(detail?.matchedExpression,detail?.french,captured.line);
+    if (phrase) return study(phrase);
   });
   trusted('full','click',() => study(captured.line));
   trusted('replay','click',() => { captured.video.currentTime = captured.at; return captured.video.play(); });

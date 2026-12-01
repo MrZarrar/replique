@@ -4,6 +4,11 @@ export function timedCue(subtitles, seconds) {
   return { line: active.map(s => s.text.trim()).join(' '), at: Math.min(...active.map(s => s.start)) / 1000 };
 }
 
+export function suggestedPhrase(match, text, line) {
+  const phrase = match?.french;
+  return typeof phrase === 'string' && phrase !== text && line.includes(phrase) && phrase.includes(text) ? phrase : '';
+}
+
 export function selectedScope(text, line) {
   if (!text || !line.includes(text)) throw Error('Select words from the captured line.');
   return text === line ? 'line' : 'expression';

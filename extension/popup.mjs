@@ -1,4 +1,4 @@
-import { selectedScope, readAsb, connectAsb, inspectVideo, replayVideo } from './capture.mjs';
+import { suggestedPhrase, selectedScope, readAsb, connectAsb, inspectVideo, replayVideo } from './capture.mjs';
 import { palace } from './api.mjs';
 
 const el = id => document.getElementById(id);
@@ -56,7 +56,11 @@ async function explain() {
   status('Looking up this expression…');
   const data = await palace('explain', { text, line:capture.line });
   if (version !== revision) return;
-  explanation = data;
+  explanation = {...data,selected:text};
+  const phrase = suggestedPhrase(data.matchedExpression,text,capture.line);
+  el('suggestion').hidden = !phrase;
+  el('suggestion').textContent = 'Study ' + phrase;
+  el('suggestion').title = phrase ? data.matchedExpression.meaning || '' : '';
   const previous = data.previous || [];
   el('previous').hidden = !previous.length;
   el('encounter').replaceChildren(...previous.map(item => new Option(
@@ -74,7 +78,7 @@ async function save() {
   const french = el('expression').value.trim();
   const scope = selectedScope(french, capture.line);
   const meaning = el('meaning').value.trim();
-  if (!explanation || !meaning) throw Error('Add a meaning before saving.');
+  if (explanation?.selected !== french || !meaning) throw Error('Add a meaning before saving.');
   const {line, title, url, at} = capture;
   await palace('entries', { french, scope, meaning, context:el('context').value.trim(), prompt:explanation.prompt || '', variants:explanation.variants || [], source:{line,title,url,at} });
   status('Saved to Palace.');
@@ -103,6 +107,12 @@ action('overlay', async () => {
 });
 action('capture', current);
 action('explain', explain);
+action('suggestion', async () => {
+  const phrase = suggestedPhrase(explanation?.matchedExpression,el('expression').value.trim(),capture.line);
+  if (!phrase) return;
+  choose(phrase);
+  await explain();
+});
 action('save', save);
 action('example', async () => {
   const {line,title,url,at} = capture;

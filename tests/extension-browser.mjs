@@ -76,6 +76,27 @@ try {
   await popup.locator('#status').filter({hasText:/./}).waitFor();
   await popup.waitForFunction(() => !document.querySelector('#status').textContent.startsWith('Reading'));
   assert.equal(await popup.locator('#line').textContent(), 'Ça marche.', await popup.locator('#status').textContent());
+  // Hold one real lookup until the learner has selected a different expression.
+  let release;
+  const gate = new Promise(resolve => {release = resolve;});
+  let dispatched;
+  const pending = new Promise(resolve => {dispatched = resolve;});
+  await popup.route('**/api/explain', async route => {
+    dispatched();
+    await gate;
+    await route.continue();
+  },{times:1});
+  await popup.locator('#expression').fill('Ça');
+  await popup.locator('#explain').click();
+  await pending;
+  await popup.locator('#expression').fill('marche');
+  release();
+  await popup.waitForFunction(() => !document.querySelector('#explain').disabled);
+  assert.equal(await popup.locator('#detail').isHidden(),true,'Outdated lookup must not expose its save form.');
+  await popup.locator('#expression').fill('marche');
+  await popup.locator('#explain').click();
+  await popup.getByRole('button',{name:'Study Ça marche',exact:true}).click();
+  await popup.waitForFunction(() => document.querySelector('#expression').value === 'Ça marche' && !!document.querySelector('#meaning').value && !document.querySelector('#detail').hidden);
   await popup.locator('#expression').fill('marche');
   await popup.locator('#explain').click();
   await popup.locator('#meaning').fill('works');
@@ -92,6 +113,9 @@ try {
   await film.bringToFront();
   await popup.locator('#overlay').click();
   const strip = film.getByRole('main',{name:'Palace study subtitles'});
+  await strip.getByText('marche.',{exact:true}).click();
+  await strip.getByRole('button',{name:'Study Ça marche',exact:true}).click();
+  await strip.getByText('Ça marche',{exact:true}).waitFor();
   await strip.getByRole('button',{name:'Study full line'}).click();
   await strip.getByRole('button',{name:'Send to Palace'}).click();
   await strip.getByText('Saved to Palace.').waitFor();

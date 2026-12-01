@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { timedCue, selectedScope, readAsb } from '../extension/capture.mjs';
+import { timedCue, selectedScope, suggestedPhrase, readAsb } from '../extension/capture.mjs';
 
 test('asbplayer approval and timed French track capture', async () => {
   const methods = [];
@@ -20,4 +20,10 @@ test('asbplayer approval and timed French track capture', async () => {
   assert.equal(selectedScope('marche', cue.line), 'expression');
   assert.equal(selectedScope(cue.line, cue.line), 'line');
   assert.throws(() => selectedScope('ailleurs', cue.line));
+});
+test('phrase suggestions preserve the matching subtitle text', () => {
+  const match = {french:'Ça marche',meaning:'that works'};
+  assert.equal(suggestedPhrase(match,'marche','Ça marche.'), 'Ça marche');
+  assert.equal(suggestedPhrase(match,'Ça marche','Ça marche.'), '');
+  assert.equal(suggestedPhrase(match,'marche','Tout marche bien.'), '');
 });
