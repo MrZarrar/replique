@@ -16,3 +16,11 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+*.sqlite
+*.sqlite-*
+*.anki2
+*.apkg
+.browser-cache/
+playwright-report/
+test-results/
+noctis-show/

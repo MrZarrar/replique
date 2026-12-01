@@ -14,7 +14,7 @@ The project uses Node.js 22.23.2 or later, JavaScript ES modules and built-in SQ
 | `public/` | Collection search, capture forms, pairing and sync status |
 | `extension/` | Subtitle capture, contextual selection, overlay and replay |
 
-The service binds to `127.0.0.1`, default port `43117`. Its database and pairing key remain outside the repository. API requests require the stored bearer key, except the locally restricted session/pairing endpoint. Host and origin checks, JSON content-type checks and a 64 KiB request limit protect the capture boundary. The extension receives the local pairing key, never the Noctis owner token.
+The service binds to `127.0.0.1`, default port `43117`. Its database and pairing key remain outside the repository. The collection uses an in-memory session token. A separate, persistent pairing key authorises the extension to look up expressions and submit captures. Host and origin checks, JSON content-type checks and a 64 KiB request limit protect the capture boundary. The extension receives the local pairing key, never the Noctis owner token.
 
 ## Capture and persistence
 
@@ -36,7 +36,7 @@ Consume upstream interfaces rather than copy its application. Main [asbplayer so
 
 Configured destinations reconcile at service start, every 60 seconds, after capture/save and through `POST /api/sync`. Local capture remains available when a destination fails. Entries retain per-destination pending/synced/failed states, errors and references. A changed entry version stays pending if a previous-version delivery finishes later.
 
-Noctis export creates a managed book titled French at the adapter's stable book UUID and a linked quote using each expression's stable UUID. It uses existing authenticated `/palace/entries` reads and `/commands/palace.save` writes with idempotency keys and expected hashes. Unmanaged, archived or externally changed expression entries produce a conflict instead of an overwrite. Credentials remain server-side.
+Noctis export creates a managed book titled French at the adapter's stable book UUID and a linked quote using a stable UUIDv7 derived from the expression. It uses existing authenticated `/palace/entries` reads and `/commands/palace.save` writes with idempotency keys and expected hashes. Unmanaged, archived or externally changed expression entries produce a conflict instead of an overwrite. Credentials remain server-side.
 
 Inbound reconciliation reads paginated French-tagged thoughts and entries linked to the French book. It skips all sensitive, archived and adapter-managed entries. It tracks source entry ID and content hash, records unresolved import issues and skips unchanged sources. Changed content is parsed again; identity matching preserves existing items and adds citations. Imports are additive: remote edits do not delete or replace earlier local expressions. Generic search narrows the thought query; exact tag/book filtering follows locally.
 
@@ -44,6 +44,6 @@ Anki uses the configured [AnkiConnect version 6 API](https://raw.githubuserconte
 
 ## Optional tutor and remaining work
 
-The tutor accepts only a loopback HTTP(S) OpenAI-compatible endpoint. It sends bounded capture text or selected French/context to `/chat/completions`, asks for JSON and validates usable items. It exposes no tools. Failures retain catalogue/manual paths. Batch tutor results can replace parser candidates and save directly, so a mandatory pre-save model approval step remains future work.
+The tutor accepts only a loopback HTTP(S) OpenAI-compatible endpoint. It sends bounded capture text or selected French/context to `/chat/completions`, asks for JSON and validates usable items. It exposes no tools. Failures retain catalogue/manual paths. Batch capture preserves resolved French and English pairs. The tutor supplies missing translations for unresolved material.
 
-Configuration names and setup belong in the README. Keep databases, secrets and private captures outside Git. Treat fixture tests, extension browser checks and live external delivery as different evidence. Current limitations include additive imports, duplicate-path metadata retention, no existing-item editor, and no built-in cross-device deployment or local review scheduler.
+See the README for configuration. Imports are additive. Repeated encounters retain the original meaning and variations. Editing existing expressions and deploying the service across devices remain future work. Anki schedules reviews.

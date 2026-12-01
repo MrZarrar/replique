@@ -8,6 +8,10 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/server.mjs",
-    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs"
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
+    "test:browser": "node tests/extension-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }
