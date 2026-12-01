@@ -21,7 +21,7 @@ try {
   await page.goto("chrome://extensions");
   const id = await page
     .locator("extensions-item")
-    .filter({ hasText: "Palace French" })
+    .filter({ hasText: "R?plique" })
     .getAttribute("id");
   assert.ok(id);
   const settings = await context.newPage();

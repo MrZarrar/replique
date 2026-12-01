@@ -28,7 +28,7 @@ export function selectedScope(text, line) {
 
 export async function asbSubtitles(rpc, trackNumber) {
   let { state } = await rpc("initialize", {
-    name: "Palace French",
+    name: "R?plique",
     version: "1.0.0",
   });
   for (let tries = 0; state === "pending" && tries < 10; tries++) {
@@ -36,7 +36,7 @@ export async function asbSubtitles(rpc, trackNumber) {
     ({ state } = await rpc("approval-state", {}));
   }
   if (state !== "approved")
-    throw Error("Open asbplayer, approve Palace French, then capture again.");
+    throw Error("Open asbplayer, approve R?plique, then capture again.");
   const { subtitles } = await rpc("get-subtitles", {
     trackNumbers: [trackNumber],
   });

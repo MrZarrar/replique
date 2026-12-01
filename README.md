@@ -1,14 +1,14 @@
-﻿# Palace French
+﻿# R?plique
 
-Collect the French you encounter in conversations and films. Paste a rough phrase list or click a subtitle while watching. Palace French keeps the original line and its source, explains the expression, and sends it to a French collection in Noctis Thought Palace. Its Anki integration makes two cards from each expression: understand it in French and recall it from an English prompt.
+Collect the French you encounter in conversations and films. Paste a rough phrase list or click a subtitle while watching. R?plique keeps the original line and its source, explains the expression, and sends it to a French collection in Noctis Thought Palace. Its Anki integration makes two cards from each expression: understand it in French and recall it from an English prompt.
 
 ## Try it locally
 
 With Node.js 22.23.2 installed, run:
 
 ```sh
-git clone https://github.com/MrZarrar/palace-french.git
-cd palace-french
+git clone https://github.com/MrZarrar/replique.git
+cd replique
 npm start
 ```
 

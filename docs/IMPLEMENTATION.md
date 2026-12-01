@@ -1,4 +1,4 @@
-# Palace French implementation
+# R?plique implementation
 
 ## Components
 

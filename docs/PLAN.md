@@ -1,6 +1,6 @@
-# Palace French plan
+# R?plique plan
 
-Palace French collects conversational French from notes and browser subtitles, keeps the original context, and delivers expressions to Noctis Thought Palace and Anki. It runs locally with Node.js, SQLite and a responsive website.
+R?plique collects conversational French from notes and browser subtitles, keeps the original context, and delivers expressions to Noctis Thought Palace and Anki. It runs locally with Node.js, SQLite and a responsive website.
 
 ## Implemented workflow
 

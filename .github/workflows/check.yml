@@ -1,4 +1,4 @@
-name: Check Palace French
+name: Check R?plique
 on: [push, pull_request]
 permissions:
   contents: read
