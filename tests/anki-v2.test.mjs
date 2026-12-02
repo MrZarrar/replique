@@ -70,10 +70,13 @@ test("the v2 model has Listen, Say it and Read aloud with conditional fronts", a
   await syncAnki(entry, rpc, "Réplique", audio);
   const model = rpc.calls.find((c) => c.action === "createModel").params;
   assert.deepEqual(model.inOrderFields, [
-    "ReplId", "French", "Audio", "Meaning", "Scenario", "ScenarioFr", "Notes", "Example", "Source", "ReadAloud",
+    "ReplId", "French", "Audio", "Meaning", "Scenario", "ScenarioFr", "Notes", "Example", "Source", "ReadAloud", "AudioFile",
   ]);
-  const [listen, say, read] = model.cardTemplates;
-  assert.deepEqual([listen.Name, say.Name, read.Name], ["Listen", "Say it", "Read aloud"]);
+  const [listen, say, read, text] = model.cardTemplates;
+  assert.deepEqual([listen.Name, say.Name, read.Name, text.Name], ["Listen", "Say it", "Read aloud", "Read"]);
+  // The Read card plays only on a tap: no [sound:] field on it, just the bare file name.
+  assert.match(text.Front, /^\{\{\^ReadAloud\}\}.*data-file="\{\{AudioFile\}\}".*\{\{\/ReadAloud\}\}$/u);
+  assert.doesNotMatch(text.Front + text.Back, /\{\{Audio\}\}|tts fr_FR/u);
   assert.match(listen.Front, /\{\{#Audio\}\}\{\{Audio\}\}\{\{\/Audio\}\}\{\{\^Audio\}\}\{\{tts fr_FR:French\}\}\{\{\/Audio\}\}/u);
   assert.match(say.Front, /^\{\{#Scenario\}\}.*\{\{hint:ScenarioFr\}\}.*Say it out loud in French\.<\/div>\{\{\/Scenario\}\}$/u);
   assert.match(read.Front, /^\{\{#ReadAloud\}\}.*Read it out loud, then check\.<\/div>\{\{\/ReadAloud\}\}$/u);
@@ -88,7 +91,7 @@ test("the v2 model has Listen, Say it and Read aloud with conditional fronts", a
   assert.equal(existing.count("updateModelStyling"), 1);
   assert.deepEqual(
     Object.keys(existing.calls.find((c) => c.action === "updateModelTemplates").params.model.templates),
-    ["Listen", "Say it", "Read aloud"],
+    ["Listen", "Say it", "Read aloud", "Read"],
   );
 });
 

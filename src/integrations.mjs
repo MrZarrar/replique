@@ -109,6 +109,8 @@ export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
     ReplId: entry.id,
     French: escape(entry.french),
     Audio,
+    // The Read card plays this only when tapped, so it needs the bare file name, not a [sound:] tag.
+    AudioFile: Audio ? file : "",
     Meaning: escape(entry.meaning),
     Scenario: placeholder(entry) ? "" : escape(entry.prompt),
     ScenarioFr: escape(entry.scenarioFr),

@@ -12,9 +12,18 @@ export const v2Fields = [
   "Example",
   "Source",
   "ReadAloud",
+  "AudioFile",
 ];
 const audioHtml =
   '<div class="play">{{#Audio}}{{Audio}}{{/Audio}}{{^Audio}}{{tts fr_FR:French}}{{/Audio}}</div>';
+// A tap-to-play button. Anki plays [sound:] tags by itself, so this card uses the bare file name
+// and plays it only on a tap, with the system's French voice when there is no recording.
+const tapToPlay =
+  '<button type="button" class="say" data-file="{{AudioFile}}" data-text="{{text:French}}" ' +
+  "onclick=\"(function(b){var f=b.getAttribute('data-file');if(f){new Audio(f).play();}" +
+  "else{var u=new SpeechSynthesisUtterance(b.getAttribute('data-text'));u.lang='fr-FR';speechSynthesis.speak(u);}})(this)\">" +
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>' +
+  "Écouter</button>";
 const notesHtml = '{{#Notes}}<div class="notes">{{Notes}}</div>{{/Notes}}';
 export const v2Templates = [
   {
@@ -48,6 +57,18 @@ export const v2Templates = [
       '{{#ReadAloud}}<div class="french">{{French}}</div><div class="prompt">Read it out loud, then check.</div>{{/ReadAloud}}',
     Back: "{{FrontSide}}<hr id=answer>" + audioHtml + notesHtml,
   },
+  {
+    Name: "Read",
+    Front:
+      '{{^ReadAloud}}<div class="french">{{French}}</div>' +
+      tapToPlay +
+      '<div class="prompt">What does it mean?</div>{{/ReadAloud}}',
+    Back:
+      "{{FrontSide}}<hr id=answer>" +
+      '<div class="meaning">{{Meaning}}</div>' +
+      notesHtml +
+      '{{#Example}}<div class="example"><i>{{Example}}</i></div>{{/Example}}',
+  },
 ];
 export const v2Css = `
 .card { font-family: system-ui, "Segoe UI", sans-serif; font-size: 20px; line-height: 1.5; text-align: center; max-width: 34rem; margin: 0 auto; padding: 1.2rem 1rem; color: #1f2933; background: #fbfaf7; }
@@ -68,6 +89,9 @@ export const v2Css = `
 hr#answer { border: 0; border-top: 1px solid #d9dee3; margin: 1.2rem 0; }
 .nightMode hr#answer, .night_mode hr#answer { border-top-color: #3a3f47; }
 a.hint { color: #3b6ea5; }
+.say { display: inline-flex; align-items: center; gap: .45rem; margin: .4rem 0; padding: .45rem 1rem; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 1px solid #c3cbd3; border-radius: 999px; cursor: pointer; }
+.say svg { width: 18px; height: 18px; fill: currentColor; }
+.nightMode .say, .night_mode .say { border-color: #4a515b; }
 `;
 // Templates and styling are pushed once per connection, so later edits here reach the collection.
 const prepared = new WeakSet();
@@ -81,6 +105,23 @@ export async function ensureV2Model(rpc) {
       isCloze: false,
     });
   else if (!prepared.has(rpc)) {
+    // Fields and card types added after the first release are created before the templates update.
+    const fields =
+      (await rpc("modelFieldNames", { modelName: v2Model })) ?? v2Fields;
+    for (const name of v2Fields.filter((f) => !fields.includes(f)))
+      await rpc("modelFieldAdd", {
+        modelName: v2Model,
+        fieldName: name,
+        index: fields.length,
+      });
+    const names =
+      (await rpc("modelTemplates", { modelName: v2Model })) ??
+      Object.fromEntries(v2Templates.map((t) => [t.Name, t]));
+    for (const t of v2Templates.filter((t) => !Object.hasOwn(names, t.Name)))
+      await rpc("modelTemplateAdd", {
+        modelName: v2Model,
+        template: { Name: t.Name, Front: t.Front, Back: t.Back },
+      });
     await rpc("updateModelTemplates", {
       model: {
         name: v2Model,
