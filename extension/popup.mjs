@@ -8,7 +8,8 @@ import {
   inspectVideo,
   replayVideo,
 } from "./capture.mjs";
-import { palace } from "./api.mjs";
+import { palace, tellTab, showShortcuts, openShortcuts } from "./api.mjs";
+import { normalizeSettings } from "./layout.mjs";
 
 const el = (id) => document.getElementById(id);
 const status = (text) => {
@@ -202,25 +203,23 @@ function action(id, fn) {
 }
 action("overlay", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const results = await chrome.scripting.executeScript({
-    target: { tabId: tab.id, allFrames: true },
-    func: inspectVideo,
-    args: ["fr"],
-  });
-  const frame = results
-    .filter((f) => f.result)
-    .sort(
-      (a, b) =>
-        Number(b.result.playing) - Number(a.result.playing) ||
-        b.result.area - a.result.area,
-    )[0];
-  if (!frame) throw Error("Open a video before enabling study subtitles.");
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id, frameIds: [frame.frameId] },
-    files: ["overlay.js"],
-  });
+  await tellTab(tab.id, { type: "command", name: "toggle-study" });
   window.close();
 });
+el("changeKeys").onclick = openShortcuts;
+showShortcuts(el("keys"));
+// "On demand" draws nothing until a shortcut. "Replace captions" shows Réplique's own subtitle line.
+let mode = normalizeSettings(await chrome.storage.local.get("mode")).mode;
+const showMode = () => {
+  el("mode").textContent =
+    mode === "replace" ? "Show site captions again" : "Replace site captions";
+};
+showMode();
+el("mode").onclick = async () => {
+  mode = mode === "replace" ? "demand" : "replace";
+  await chrome.storage.local.set({ mode });
+  showMode();
+};
 action("capture", current);
 action("explain", () => explain());
 action("context", () => explain("explain/context"));

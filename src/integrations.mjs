@@ -57,6 +57,16 @@ function v1Fields(entry) {
       .join("<hr>"),
   };
 }
+// A new subdeck starts on Anki's Default options preset (10 new cards a day). Give it the parent's preset.
+// Best effort: an older AnkiConnect without these actions must not stop the card from being saved.
+async function shareParentOptions(rpc, parent, child) {
+  if (parent === child) return;
+  try {
+    const [from, to] = [await rpc("getDeckConfig", { deck: parent }), await rpc("getDeckConfig", { deck: child })];
+    if (from?.id && to?.id !== from.id)
+      await rpc("setDeckConfigId", { decks: [child], configId: from.id });
+  } catch {}
+}
 // New notes use the Réplique v2 model. Notes already on Palace French v1 keep updating there.
 export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
   const old = await rpc("findNotes", {
@@ -75,6 +85,7 @@ export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
   }
   const target = deck + "::" + (validCategory(entry.category) || defaultCategory);
   await rpc("createDeck", { deck: target });
+  await shareParentOptions(rpc, deck, target);
   await ensureV2Model(rpc);
   const matches = await rpc("findNotes", {
     query: 'note:"' + v2Model + '" ReplId:' + entry.id,

@@ -23,9 +23,15 @@ Open an expression to see its source and recall prompt. Repeated encounters with
 
 ## Watch with French subtitles
 
-Load the `extension` folder as an unpacked Chrome or Edge extension. Choose **Pair extension** in the phrasebook and paste the key in the extension settings. On a desktop video with French captions, enable **Toggle in-player study**. Click a word, drag across an expression or choose **Study full line**. You can see its meaning, check usage and variations, replay the line, and send it to the Palace.
+Load the `extension` folder as an unpacked Chrome or Edge extension. Choose **Pair extension** in the phrasebook and paste the key in the extension settings. Turn on the site's French captions and watch as usual. Réplique stays out of the way until you press a shortcut:
 
-The extension works with native text tracks and selected visible captions. For service-specific tracks, install asbplayer separately and connect its extension ID in settings. Its published compatibility list includes YouTube, Crunchyroll and Disney+. This project's end-to-end checks use a local captioned video. [Extension setup](extension/README.md) · [asbplayer compatibility](https://docs.asbplayer.dev/docs/compatibility/)
+- `Alt+S` pauses on the current line and opens a study panel with clickable words. Press it again or Esc to close the panel and carry on playing.
+- `Alt+R` replays the current or last line.
+- `Alt+Shift+S` saves the whole line to your Palace and shows a short "Saved" toast.
+
+Change the keys at `chrome://extensions/shortcuts`. In the panel you can see the meaning, check usage and variations, replay the line and send it to the Palace. Drag the panel by its title bar, restyle it in settings, or choose **Pop out** to move it to a second monitor. The optional **Replace captions** mode shows Réplique's own clickable subtitle line and hides the site's captions.
+
+The extension works with native text tracks and the visible captions on YouTube, Netflix, Disney+ and Prime Video. For service-specific tracks, install asbplayer separately and connect its extension ID in settings. Its published compatibility list includes YouTube, Crunchyroll and Disney+. This project's end-to-end checks use a local captioned video. [Extension setup](extension/README.md) · [asbplayer compatibility](https://docs.asbplayer.dev/docs/compatibility/)
 
 ## Connect your collection
 

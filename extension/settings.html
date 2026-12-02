@@ -18,9 +18,41 @@
       />
       <label for="track">French track number in asbplayer</label
       ><input type="number" id="track" min="0" max="99" required value="0" />
-      <label><input type="checkbox" id="hints" /> Expand recall hints</label
-      ><button class="primary">Save settings</button>
+      <label><input type="checkbox" id="hints" /> Expand recall hints</label>
+
+      <h2>Study panel and subtitles</h2>
+      <p class="small">These apply to open videos as soon as you change them.</p>
+      <label for="mode">Mode</label
+      ><select id="mode">
+        <option value="demand">
+          On demand: nothing on screen until a shortcut
+        </option>
+        <option value="replace">
+          Replace captions: Réplique shows the subtitles
+        </option>
+      </select>
+      <label for="theme">Theme</label
+      ><select id="theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="clear">Transparent with text shadow</option>
+      </select>
+      <label for="fontSize">Font size (pixels)</label
+      ><input type="number" id="fontSize" min="14" max="44" />
+      <label for="opacity">Background opacity</label
+      ><input type="range" id="opacity" min="0.2" max="1" step="0.05" />
+      <label for="maxWidth">Maximum width (pixels)</label
+      ><input type="number" id="maxWidth" min="240" max="900" step="10" />
+      <div class="actions">
+        <button type="button" id="resetPosition">Reset position</button>
+      </div>
+      <button class="primary">Save settings</button>
     </form>
+    <h2>Shortcuts</h2>
+    <ul id="keys"></ul>
+    <div class="actions">
+      <button type="button" id="changeKeys">Change shortcuts</button>
+    </div>
     <p role="status" id="status"></p>
     <script type="module" src="settings.mjs"></script>
   </body>

@@ -267,3 +267,21 @@ test("store keeps new card fields on edit and on the first save only", () => {
   assert.equal(edited.readAloud, true);
   db.close();
 });
+
+test("a new subdeck takes the parent deck's options preset", async () => {
+  const configs = new Map([["Réplique", { id: 7 }]]);
+  const rpc = fakeAnki();
+  const wrapped = async (action, params) => {
+    if (action === "getDeckConfig") return configs.get(params.deck) ?? { id: 1 };
+    if (action === "setDeckConfigId") configs.set(params.decks[0], { id: params.configId });
+    return rpc(action, params);
+  };
+  await syncAnki(entry, wrapped, "Réplique", audio);
+  assert.equal(rpc.count("setDeckConfigId"), 1);
+  assert.deepEqual(rpc.calls.find((c) => c.action === "setDeckConfigId").params, {
+    decks: ["Réplique::4 Mined::Chats"],
+    configId: 7,
+  });
+  await syncAnki({ ...entry, category: "4 Mined::Chats" }, wrapped, "Réplique", audio);
+  assert.equal(rpc.count("setDeckConfigId"), 1, "a deck already on the parent's preset is left alone");
+});

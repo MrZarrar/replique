@@ -195,6 +195,11 @@ try {
     video.textTracks[0].cues[0].text = "Tout marche bien.";
     document.title = "Second scene";
   });
+  // Back to video closed the panel. The shortcut opens it again, as Alt+S does.
+  await settings.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: "http://127.0.0.1:43118/*" });
+    await chrome.tabs.sendMessage(tab.id, { type: "command", name: "toggle-study" });
+  });
   await strip.getByText("marche", { exact: true }).click();
   await strip.getByRole("button", { name: "Add example" }).click();
   await strip.getByText("Example added to the existing entry.").waitFor();

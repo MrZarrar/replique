@@ -132,7 +132,11 @@ export function inspectVideo(trackLanguage) {
   const after = cues.length ? textOf(all[all.indexOf(cues.at(-1)) + 1]) : "";
   if (!line) {
     const selectors = [
+      // YouTube, Netflix, Disney+ and Prime Video, inside the containers layout.mjs hides in replace mode.
       ".ytp-caption-segment",
+      ".player-timedtext-text-container",
+      ".dss-subtitle-renderer-cue",
+      ".atvwebplayersdk-captions-text",
       ".vjs-text-track-display .vjs-text-track-cue",
       ".shaka-text-container .shaka-text-wrapper",
       ".dss-subtitle-container",
