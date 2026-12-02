@@ -1,0 +1,1462 @@
+[
+ {
+  "french": "Salut !",
+  "meaning": "Hi! / Bye!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "Your cousin pops up on a video call. Greet her casually.",
+  "scenarioFr": "Ta cousine t'appelle en vidéo. Tu lui dis bonjour, simplement.",
+  "notes": "Casual, for friends and family. Also works as goodbye. The t is silent: sa-lu.",
+  "example": "Salut, ça va ?",
+  "readAloud": false
+ },
+ {
+  "french": "Coucou !",
+  "meaning": "Hey!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You message your aunt for the first time this week and want to sound warm and affectionate.",
+  "scenarioFr": "Tu écris à ta tante pour la première fois de la semaine. Tu veux être chaleureux.",
+  "notes": "Warmer and softer than salut. Very common in family texts.",
+  "example": "Coucou, tu fais quoi ?",
+  "readAloud": false
+ },
+ {
+  "french": "Ça va ?",
+  "meaning": "How are you?",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You bump into your cousin and want to ask, casually, how he's doing.",
+  "scenarioFr": "Tu croises ton cousin. Tu veux savoir comment il se sent, sans formalité.",
+  "notes": "The everyday how are you. The answer can be the same words: ça va.",
+  "example": "Salut ! Ça va ?",
+  "readAloud": false
+ },
+ {
+  "french": "Ça va, et toi ?",
+  "meaning": "Fine, and you?",
+  "category": "2 Everyday::Greetings",
+  "scenario": "Your cousin asks how you are. You're fine and want to ask back.",
+  "scenarioFr": "Ton cousin te demande comment tu vas. Tout va bien, et tu lui retournes la question.",
+  "notes": "Use et vous with someone you call vous.",
+  "example": "— Ça va ? — Ça va, et toi ?",
+  "readAloud": false
+ },
+ {
+  "french": "Quoi de neuf ?",
+  "meaning": "What's new?",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You haven't spoken to your cousin for a few days and want to catch up on her news.",
+  "scenarioFr": "Tu n'as pas parlé à ta cousine depuis quelques jours. Tu veux connaître ses nouvelles.",
+  "notes": "Literally what of new. Reply pas grand-chose (not much) if nothing happened.",
+  "example": "Salut ! Quoi de neuf ?",
+  "readAloud": false
+ },
+ {
+  "french": "Ça fait longtemps !",
+  "meaning": "Long time no see!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You see a cousin you haven't seen in over a year. You're surprised and happy.",
+  "scenarioFr": "Tu revois un cousin après plus d'un an. Tu es surpris et content.",
+  "notes": "Literally it's been a long time.",
+  "example": "Oh, ça fait longtemps ! Tu vas bien ?",
+  "readAloud": false
+ },
+ {
+  "french": "Tu fais quoi ?",
+  "meaning": "What are you up to?",
+  "category": "2 Everyday::Greetings",
+  "scenario": "It's Saturday afternoon and you text your cousin to see what she's doing.",
+  "scenarioFr": "C'est samedi après-midi. Tu veux savoir ce que fait ta cousine en ce moment.",
+  "notes": "Spoken word order puts the question word at the end. Formal: que fais-tu ?",
+  "example": "Tu fais quoi ce soir ?",
+  "readAloud": false
+ },
+ {
+  "french": "Bonne journée !",
+  "meaning": "Have a good day!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You're ending a morning call with your uncle and wish him a nice day.",
+  "scenarioFr": "Tu finis un appel le matin avec ton oncle. Tu lui souhaites quelque chose de gentil pour la journée.",
+  "notes": "Morning and daytime. Shop staff say it constantly.",
+  "example": "Merci, bonne journée !",
+  "readAloud": false
+ },
+ {
+  "french": "Bonne soirée !",
+  "meaning": "Have a good evening!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "It's 7pm and your cousin says she's heading out. Wish her a nice evening.",
+  "scenarioFr": "Il est 19 heures, ta cousine sort. Tu lui souhaites un bon moment ce soir.",
+  "notes": "From late afternoon on. Bonne nuit is only for bedtime.",
+  "example": "À demain, bonne soirée !",
+  "readAloud": false
+ },
+ {
+  "french": "À plus !",
+  "meaning": "See you later!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You're ending a chat with your cousin and will talk again soon.",
+  "scenarioFr": "Tu termines une conversation avec ton cousin. Vous vous reparlerez bientôt.",
+  "notes": "Often pronounced à plusse, with the s. Written A+ in texts.",
+  "example": "Allez, à plus !",
+  "readAloud": false
+ },
+ {
+  "french": "À demain !",
+  "meaning": "See you tomorrow!",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You'll see your cousin tomorrow at the family lunch. Say bye.",
+  "scenarioFr": "Tu vas voir ta cousine demain au déjeuner de famille. Tu lui dis au revoir.",
+  "notes": "À + a time works for any meeting: à lundi, à ce soir.",
+  "example": "Bonne nuit, à demain !",
+  "readAloud": false
+ },
+ {
+  "french": "Bisous",
+  "meaning": "Love / Kisses",
+  "category": "2 Everyday::Greetings",
+  "scenario": "You end a text to your aunt with a warm, affectionate sign-off.",
+  "scenarioFr": "Tu termines un message à ta tante avec un mot affectueux.",
+  "notes": "Standard sign-off with family and close friends, men included. Also gros bisous.",
+  "example": "Bonne nuit, bisous !",
+  "readAloud": false
+ },
+ {
+  "french": "Bonne nuit",
+  "meaning": "Good night",
+  "category": "2 Everyday::Greetings",
+  "scenario": "Your cousin says she's going to bed. Say the right thing.",
+  "scenarioFr": "Ta cousine dit qu'elle va se coucher. Tu lui dis le mot qu'on dit avant de dormir.",
+  "notes": "Only for bedtime. To greet someone in the evening, say bonsoir.",
+  "example": "Bonne nuit, dors bien !",
+  "readAloud": false
+ },
+ {
+  "french": "Trop bien !",
+  "meaning": "So good! / Great!",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says she got tickets for the concert you both wanted. You're delighted.",
+  "scenarioFr": "Ta cousine a eu des billets pour le concert que vous vouliez voir. Tu es ravi.",
+  "notes": "Trop means very in casual speech: trop bon, trop drôle.",
+  "example": "On part en vacances ? Trop bien !",
+  "readAloud": false
+ },
+ {
+  "french": "Génial !",
+  "meaning": "Brilliant!",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin tells you the whole family is coming to visit next month. React with enthusiasm.",
+  "scenarioFr": "Ta cousine t'annonce que toute la famille vient le mois prochain. Tu es très content.",
+  "notes": "Works for news, plans and things.",
+  "example": "C'était génial, merci !",
+  "readAloud": false
+ },
+ {
+  "french": "C'est pas grave",
+  "meaning": "It's fine / Don't worry about it",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin apologises for forgetting to reply yesterday. Reassure her it doesn't matter.",
+  "scenarioFr": "Ta cousine s'excuse d'avoir oublié de te répondre hier. Tu veux la rassurer.",
+  "notes": "Spoken French drops the ne. Formal: ce n'est pas grave.",
+  "example": "T'inquiète, c'est pas grave.",
+  "readAloud": false
+ },
+ {
+  "french": "Pas de souci",
+  "meaning": "No problem",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin asks if you can send her a photo later. Agree easily.",
+  "scenarioFr": "Ta cousine te demande si tu peux lui envoyer une photo plus tard. Tu acceptes facilement.",
+  "notes": "Very common reply to requests and thanks. Also pas de problème.",
+  "example": "— Tu peux m'appeler ? — Pas de souci.",
+  "readAloud": false
+ },
+ {
+  "french": "Ça marche",
+  "meaning": "Sounds good / Works for me",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin suggests meeting at 8. That suits you.",
+  "scenarioFr": "Ton cousin propose de se voir à 20 heures. Ça te convient.",
+  "notes": "Literally that works. For agreeing to a plan.",
+  "example": "Demain midi ? Ça marche.",
+  "readAloud": false
+ },
+ {
+  "french": "D'accord",
+  "meaning": "OK",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your aunt asks you to call her back after dinner. Agree.",
+  "scenarioFr": "Ta tante te demande de la rappeler après le dîner. Tu dis oui.",
+  "notes": "The standard OK, often d'acc in texts. The final d is silent.",
+  "example": "D'accord, je t'appelle ce soir.",
+  "readAloud": false
+ },
+ {
+  "french": "Carrément !",
+  "meaning": "Totally! / Absolutely!",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin asks if you want to come to the beach with them. You really do.",
+  "scenarioFr": "Ton cousin te demande si tu veux venir à la plage avec eux. Tu en as très envie.",
+  "notes": "A strong, enthusiastic yes.",
+  "example": "— Tu viens ? — Carrément !",
+  "readAloud": false
+ },
+ {
+  "french": "Grave !",
+  "meaning": "Totally!",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says the new season of a show is amazing. You completely agree.",
+  "scenarioFr": "Ton cousin dit que la nouvelle saison de la série est incroyable. Tu es complètement d'accord.",
+  "notes": "Slang. On its own it means totally; c'est grave means it's serious.",
+  "example": "— Il est trop bien ce film. — Grave !",
+  "readAloud": false
+ },
+ {
+  "french": "Sérieux ?",
+  "meaning": "Seriously?",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says she's moving to Canada. You can hardly believe it.",
+  "scenarioFr": "Ta cousine t'annonce qu'elle part vivre au Canada. Tu as du mal à le croire.",
+  "notes": "Also sérieusement ?. The final x is silent.",
+  "example": "Tu pars demain ? Sérieux ?",
+  "readAloud": false
+ },
+ {
+  "french": "C'est vrai ?",
+  "meaning": "Really?",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says your favourite café has closed. Check if it's true.",
+  "scenarioFr": "Ton cousin te dit que ton café préféré a fermé. Tu veux savoir si c'est sûr.",
+  "notes": "Surprise or doubt. Also ah bon ?",
+  "example": "Il a eu son bac ? C'est vrai ?",
+  "readAloud": false
+ },
+ {
+  "french": "Oh là là",
+  "meaning": "Oh dear / Wow",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin sends a photo of her flooded kitchen. React.",
+  "scenarioFr": "Ta cousine t'envoie la photo de sa cuisine inondée. Tu réagis.",
+  "notes": "For trouble, surprise or something impressive. Nothing flirty about it, whatever English films suggest.",
+  "example": "Oh là là, il fait froid !",
+  "readAloud": false
+ },
+ {
+  "french": "J'avoue",
+  "meaning": "True / Fair enough",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says you spend too much time on your phone. Admit she has a point.",
+  "scenarioFr": "Ta cousine dit que tu passes trop de temps sur ton téléphone. Tu reconnais qu'elle a raison.",
+  "notes": "Literally I confess. Young people use it to agree.",
+  "example": "— Il est trop tard pour sortir. — J'avoue.",
+  "readAloud": false
+ },
+ {
+  "french": "C'est clair",
+  "meaning": "For sure / Definitely",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says that dinner was the best meal of the trip. You agree completely.",
+  "scenarioFr": "Ton cousin dit que ce dîner était le meilleur du voyage. Tu es tout à fait d'accord.",
+  "notes": "Casual agreement.",
+  "example": "— Il fait trop chaud. — C'est clair.",
+  "readAloud": false
+ },
+ {
+  "french": "Tant mieux",
+  "meaning": "Good / So much the better",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin says she's feeling better after being ill. Show you're glad.",
+  "scenarioFr": "Ta cousine dit qu'elle va mieux après sa maladie. Tu es content pour elle.",
+  "notes": "Reacting to good news about someone else.",
+  "example": "Tu as trouvé tes clés ? Tant mieux.",
+  "readAloud": false
+ },
+ {
+  "french": "Tant pis",
+  "meaning": "Oh well / Never mind",
+  "category": "2 Everyday::Reactions",
+  "scenario": "The cinema is sold out. Shrug it off.",
+  "scenarioFr": "Le cinéma est complet. Tu acceptes, sans en faire un drame.",
+  "notes": "Accepting something you can't change. The opposite of tant mieux.",
+  "example": "Il n'y a plus de place ? Tant pis.",
+  "readAloud": false
+ },
+ {
+  "french": "Dommage",
+  "meaning": "Shame / Pity",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin can't come to the party after all. Say it's a shame.",
+  "scenarioFr": "Ton cousin ne peut finalement pas venir à la fête. Tu le regrettes.",
+  "notes": "Also c'est dommage. Sounds like do-maj.",
+  "example": "Tu ne peux pas venir ? Dommage.",
+  "readAloud": false
+ },
+ {
+  "french": "N'importe quoi !",
+  "meaning": "Nonsense! / Rubbish!",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin claims he's never lost a game against you. That's ridiculous.",
+  "scenarioFr": "Ton cousin dit qu'il n'a jamais perdu contre toi. C'est faux et ridicule.",
+  "notes": "Teasing between friends. Literally any what.",
+  "example": "Toi, champion ? N'importe quoi !",
+  "readAloud": false
+ },
+ {
+  "french": "C'est ouf",
+  "meaning": "That's crazy",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin shows you a video of a car flying off a ramp. You're amazed.",
+  "scenarioFr": "Ton cousin te montre une vidéo d'une voiture qui saute d'une rampe. Tu es impressionné.",
+  "notes": "Slang. Ouf is fou said backwards, a style called verlan.",
+  "example": "C'est ouf, cette vidéo !",
+  "readAloud": false
+ },
+ {
+  "french": "Ça me fait rire",
+  "meaning": "That makes me laugh",
+  "category": "2 Everyday::Reactions",
+  "scenario": "Your cousin sends a funny meme. Tell her it cracks you up.",
+  "scenarioFr": "Ta cousine t'envoie un mème drôle. Tu lui dis l'effet qu'il a sur toi.",
+  "notes": "Pattern ça me fait + verb: ça me fait peur, it scares me.",
+  "example": "Ton message, ça me fait rire.",
+  "readAloud": false
+ },
+ {
+  "french": "Ça te dit de… ?",
+  "meaning": "Fancy…? / Do you feel like…?",
+  "category": "2 Everyday::Plans",
+  "scenario": "You want to suggest going for a pizza with your cousin tonight.",
+  "scenarioFr": "Tu veux proposer une pizza ce soir à ton cousin, de façon décontractée.",
+  "notes": "Add an infinitive: ça te dit d'aller au ciné ?",
+  "example": "Ça te dit de manger ensemble ?",
+  "readAloud": false
+ },
+ {
+  "french": "On se voit quand ?",
+  "meaning": "When shall we meet?",
+  "category": "2 Everyday::Plans",
+  "scenario": "You and your cousin both want to meet up but haven't picked a day.",
+  "scenarioFr": "Toi et ton cousin voulez vous retrouver, mais vous n'avez pas encore choisi de jour.",
+  "notes": "On is the spoken we. Se voir means to see each other.",
+  "example": "On se voit quand, cette semaine ?",
+  "readAloud": false
+ },
+ {
+  "french": "T'es dispo ?",
+  "meaning": "Are you free?",
+  "category": "2 Everyday::Plans",
+  "scenario": "You want to call your cousin and first check she has time.",
+  "scenarioFr": "Tu veux appeler ta cousine, mais tu vérifies d'abord qu'elle a le temps.",
+  "notes": "T'es is spoken tu es. Dispo is short for disponible.",
+  "example": "T'es dispo samedi ?",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis partant(e)",
+  "meaning": "I'm up for it",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin suggests a hike on Sunday. You're keen.",
+  "scenarioFr": "Ton cousin propose une randonnée dimanche. Tu as envie de venir.",
+  "notes": "Partante if you're a woman.",
+  "example": "Un film ce soir ? Je suis partant.",
+  "readAloud": false
+ },
+ {
+  "french": "On fait comme ça",
+  "meaning": "Let's do that",
+  "category": "2 Everyday::Plans",
+  "scenario": "After some back and forth, you agree to meet at the station.",
+  "scenarioFr": "Après avoir discuté, vous choisissez de vous retrouver à la gare. Tu confirmes le plan.",
+  "notes": "Closes a discussion, like deal.",
+  "example": "Rendez-vous à 18 heures ? On fait comme ça.",
+  "readAloud": false
+ },
+ {
+  "french": "Je te tiens au courant",
+  "meaning": "I'll keep you posted",
+  "category": "2 Everyday::Plans",
+  "scenario": "You're not sure yet if you can come on Friday. Promise to update your cousin.",
+  "scenarioFr": "Tu ne sais pas encore si tu peux venir vendredi. Tu promets de donner des nouvelles.",
+  "notes": "With vous: je vous tiens au courant.",
+  "example": "Je ne sais pas encore, je te tiens au courant.",
+  "readAloud": false
+ },
+ {
+  "french": "Je te dis ça plus tard",
+  "meaning": "I'll let you know later",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin asks if you're free next week. You'll check and get back to her.",
+  "scenarioFr": "Ta cousine te demande si tu es libre la semaine prochaine. Tu vas vérifier et revenir vers elle.",
+  "notes": "Dire ça means to tell about it. Very common.",
+  "example": "Pour dimanche, je te dis ça plus tard.",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis en route",
+  "meaning": "I'm on my way",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin texts asking where you are. You've just left.",
+  "scenarioFr": "Ta cousine te demande où tu es. Tu viens de partir.",
+  "notes": "Also j'arrive.",
+  "example": "Je suis en route, dix minutes !",
+  "readAloud": false
+ },
+ {
+  "french": "J'arrive !",
+  "meaning": "Coming! / Nearly there!",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin calls you from the other room for dinner.",
+  "scenarioFr": "Ton cousin t'appelle depuis l'autre pièce pour le dîner.",
+  "notes": "Present tense for something about to happen.",
+  "example": "J'arrive dans cinq minutes.",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis en retard, désolé(e)",
+  "meaning": "I'm late, sorry",
+  "category": "2 Everyday::Plans",
+  "scenario": "You're running 15 minutes behind for lunch with your cousin. Warn her.",
+  "scenarioFr": "Tu as quinze minutes de retard pour le déjeuner avec ta cousine. Tu la préviens.",
+  "notes": "Désolée if you're a woman. Same sound.",
+  "example": "Je suis en retard, désolé, le train est bloqué.",
+  "readAloud": false
+ },
+ {
+  "french": "Ça dépend",
+  "meaning": "It depends",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin asks if you'll come to Paris this summer. It depends on work.",
+  "scenarioFr": "Ta cousine te demande si tu viens à Paris cet été. Tout est lié au travail.",
+  "notes": "Ça dépend de + noun: ça dépend du prix.",
+  "example": "Ça dépend, c'est à quelle heure ?",
+  "readAloud": false
+ },
+ {
+  "french": "On verra",
+  "meaning": "We'll see",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin asks if you'll stay a whole week. You don't know yet.",
+  "scenarioFr": "Ton cousin te demande si tu restes toute la semaine. Tu ne sais pas encore.",
+  "notes": "Future of voir. A polite way to avoid committing.",
+  "example": "Peut-être, on verra.",
+  "readAloud": false
+ },
+ {
+  "french": "Pas ce soir",
+  "meaning": "Not tonight",
+  "category": "2 Everyday::Plans",
+  "scenario": "Your cousin wants to go out, but you're exhausted. Decline for this evening.",
+  "scenarioFr": "Ton cousin veut sortir, mais tu es épuisé. Tu refuses pour aujourd'hui.",
+  "notes": "Pas + a time: pas aujourd'hui, pas maintenant.",
+  "example": "Désolé, pas ce soir, je suis crevé.",
+  "readAloud": false
+ },
+ {
+  "french": "Une autre fois ?",
+  "meaning": "Another time?",
+  "category": "2 Everyday::Plans",
+  "scenario": "You have to turn down your cousin's invitation but want to suggest doing it later.",
+  "scenarioFr": "Tu dois refuser l'invitation de ton cousin, mais tu proposes de le faire plus tard.",
+  "notes": "Softens a no.",
+  "example": "Je ne peux pas demain. Une autre fois ?",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis crevé(e)",
+  "meaning": "I'm shattered",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your cousin asks why you're so quiet. You had a very long day and have no energy left.",
+  "scenarioFr": "Ton cousin te demande pourquoi tu es si calme. Ta journée a été très longue et tu n'as plus d'énergie.",
+  "notes": "Casual. Neutral: je suis fatigué(e).",
+  "example": "Je suis crevé, je vais dormir.",
+  "readAloud": false
+ },
+ {
+  "french": "J'ai la flemme",
+  "meaning": "I can't be bothered",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your cousin asks if you went to the gym. You didn't feel like making the effort.",
+  "scenarioFr": "Ton cousin te demande si tu es allé à la salle de sport. Tu n'avais aucune motivation.",
+  "notes": "Very common. J'ai la flemme de + verb: j'ai la flemme de cuisiner.",
+  "example": "J'ai la flemme de sortir ce soir.",
+  "readAloud": false
+ },
+ {
+  "french": "J'en ai marre",
+  "meaning": "I'm fed up",
+  "category": "2 Everyday::Feelings",
+  "scenario": "It has rained for ten days straight and you're sick of it.",
+  "scenarioFr": "Il pleut depuis dix jours et tu n'en peux plus.",
+  "notes": "J'en ai marre de + noun or verb.",
+  "example": "J'en ai marre de la pluie.",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis trop content(e)",
+  "meaning": "I'm so happy",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your cousin says she's coming to London to see you. Tell her how happy you are.",
+  "scenarioFr": "Ta cousine dit qu'elle vient à Londres pour te voir. Tu exprimes ta joie.",
+  "notes": "Contente if you're a woman. Trop means very here.",
+  "example": "Tu viens ? Je suis trop content !",
+  "readAloud": false
+ },
+ {
+  "french": "Ça me manque",
+  "meaning": "I miss it",
+  "category": "2 Everyday::Feelings",
+  "scenario": "You're talking about holidays in France with your cousin and you miss the food there.",
+  "scenarioFr": "Tu parles des vacances en France avec ton cousin. Tu regrettes la cuisine de là-bas.",
+  "notes": "The thing missed is the subject: la France me manque means I miss France.",
+  "example": "La cuisine de ma grand-mère, ça me manque.",
+  "readAloud": false
+ },
+ {
+  "french": "Tu me manques",
+  "meaning": "I miss you",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your cousin moved away months ago. Tell her you miss her.",
+  "scenarioFr": "Ta cousine est partie vivre loin il y a des mois. Tu veux lui dire que c'est dur sans elle.",
+  "notes": "Back to front: the person missed comes first. Je te manque ? means do you miss me?",
+  "example": "Tu me manques, reviens vite !",
+  "readAloud": false
+ },
+ {
+  "french": "J'ai hâte !",
+  "meaning": "I can't wait!",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your trip to see the family is next week. You're excited.",
+  "scenarioFr": "Ton voyage pour voir la famille est la semaine prochaine. Tu es impatient.",
+  "notes": "J'ai hâte de + verb: j'ai hâte de te voir. The h is silent.",
+  "example": "J'ai hâte de te voir !",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis malade",
+  "meaning": "I'm ill",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your cousin asks why you missed the call. You've got the flu.",
+  "scenarioFr": "Ton cousin te demande pourquoi tu n'as pas répondu. Tu as la grippe.",
+  "notes": "Also j'ai mal à la tête, I've got a headache.",
+  "example": "Je suis malade, je reste à la maison.",
+  "readAloud": false
+ },
+ {
+  "french": "J'ai faim",
+  "meaning": "I'm hungry",
+  "category": "2 Everyday::Feelings",
+  "scenario": "You've been walking all morning with your cousin and your stomach is rumbling.",
+  "scenarioFr": "Tu marches avec ton cousin depuis ce matin et ton ventre gargouille.",
+  "notes": "French uses avoir (to have) for hunger, thirst, cold and age: j'ai soif, j'ai froid.",
+  "example": "J'ai faim, on mange quoi ?",
+  "readAloud": false
+ },
+ {
+  "french": "Je stresse",
+  "meaning": "I'm stressing",
+  "category": "2 Everyday::Feelings",
+  "scenario": "You have a big exam tomorrow. Tell your cousin how you feel.",
+  "scenarioFr": "Tu as un gros examen demain. Tu expliques à ta cousine comment tu te sens.",
+  "notes": "Casual. Also je suis stressé(e).",
+  "example": "Je stresse pour l'entretien demain.",
+  "readAloud": false
+ },
+ {
+  "french": "Ça m'énerve",
+  "meaning": "It's annoying me",
+  "category": "2 Everyday::Feelings",
+  "scenario": "Your phone keeps freezing. Complain to your cousin.",
+  "scenarioFr": "Ton téléphone n'arrête pas de bloquer. Tu te plains à ton cousin.",
+  "notes": "Il m'énerve means he annoys me.",
+  "example": "Ce bruit, ça m'énerve.",
+  "readAloud": false
+ },
+ {
+  "french": "Je sais pas",
+  "meaning": "I don't know",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin asks what time the film starts. You have no idea.",
+  "scenarioFr": "Ton cousin te demande à quelle heure commence le film. Tu n'en as aucune idée.",
+  "notes": "Spoken, often sounds like chais pas. Formal: je ne sais pas.",
+  "example": "Je sais pas, je vais regarder.",
+  "readAloud": false
+ },
+ {
+  "french": "Je crois que oui",
+  "meaning": "I think so",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin asks if the shop is still open. You believe it is.",
+  "scenarioFr": "Ta cousine te demande si le magasin est encore ouvert. Tu penses que c'est le cas, sans être sûr.",
+  "notes": "Je crois que non means I don't think so.",
+  "example": "— Il vient ? — Je crois que oui.",
+  "readAloud": false
+ },
+ {
+  "french": "Ça veut dire quoi ?",
+  "meaning": "What does that mean?",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin uses a word you don't know. Ask her.",
+  "scenarioFr": "Ta cousine utilise un mot que tu ne connais pas. Tu lui poses la question.",
+  "notes": "Vouloir dire means to mean.",
+  "example": "Ça veut dire quoi, ce mot ?",
+  "readAloud": false
+ },
+ {
+  "french": "Comment on dit … en français ?",
+  "meaning": "How do you say … in French?",
+  "category": "2 Everyday::Conversation",
+  "scenario": "You want to say traffic jam but don't know the French. Ask your cousin.",
+  "scenarioFr": "Tu veux parler d'un embouteillage, mais tu ne connais pas le mot. Tu demandes à ton cousin.",
+  "notes": "Your most useful learning phrase.",
+  "example": "Comment on dit « traffic jam » en français ?",
+  "readAloud": false
+ },
+ {
+  "french": "Tu peux répéter ?",
+  "meaning": "Can you say that again?",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin spoke too fast on the phone and you missed it.",
+  "scenarioFr": "Ton cousin a parlé trop vite au téléphone. Tu n'as pas compris.",
+  "notes": "Add s'il te plaît to soften it.",
+  "example": "Pardon, tu peux répéter ?",
+  "readAloud": false
+ },
+ {
+  "french": "Plus lentement, s'il te plaît",
+  "meaning": "Slower, please",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your aunt is talking very fast and you can't follow. Ask politely.",
+  "scenarioFr": "Ta tante parle très vite et tu n'arrives pas à suivre. Tu lui demandes gentiment.",
+  "notes": "With vous: s'il vous plaît.",
+  "example": "Plus lentement, s'il te plaît, j'apprends !",
+  "readAloud": false
+ },
+ {
+  "french": "J'ai pas compris",
+  "meaning": "I didn't understand",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin told a joke and you missed the punchline.",
+  "scenarioFr": "Ton cousin a raconté une blague et tu n'as pas saisi la fin.",
+  "notes": "Spoken form, with the ne dropped.",
+  "example": "Désolé, j'ai pas compris.",
+  "readAloud": false
+ },
+ {
+  "french": "Attends",
+  "meaning": "Wait / Hang on",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin is about to leave but you want to tell her one more thing.",
+  "scenarioFr": "Ta cousine va partir, mais tu veux lui dire encore une chose.",
+  "notes": "Attends deux secondes means hang on a sec.",
+  "example": "Attends, j'ai oublié un truc !",
+  "readAloud": false
+ },
+ {
+  "french": "En fait…",
+  "meaning": "Actually…",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin thinks you're coming on Monday, but it's Tuesday. Correct her gently.",
+  "scenarioFr": "Ta cousine pense que tu arrives lundi, mais c'est mardi. Tu la corriges gentiment.",
+  "notes": "The t is usually pronounced: an-fett.",
+  "example": "En fait, j'arrive mardi.",
+  "readAloud": false
+ },
+ {
+  "french": "Du coup…",
+  "meaning": "So…",
+  "category": "2 Everyday::Conversation",
+  "scenario": "You missed your train, so now you'll be late. Explain the consequence.",
+  "scenarioFr": "Tu as raté ton train. Tu expliques la conséquence.",
+  "notes": "Everywhere in speech, sometimes just a filler.",
+  "example": "J'ai raté le train, du coup je suis en retard.",
+  "readAloud": false
+ },
+ {
+  "french": "Bref…",
+  "meaning": "Anyway…",
+  "category": "2 Everyday::Conversation",
+  "scenario": "You've gone off on a long tangent and want to get back to your point.",
+  "scenarioFr": "Tu as raconté une longue histoire hors sujet. Tu reviens à l'essentiel.",
+  "notes": "Wraps up a story.",
+  "example": "Bref, on se voit demain.",
+  "readAloud": false
+ },
+ {
+  "french": "Genre…",
+  "meaning": "Like…",
+  "category": "2 Everyday::Conversation",
+  "scenario": "You're describing how huge the queue was, exaggerating a bit.",
+  "scenarioFr": "Tu décris la file d'attente énorme, en exagérant un peu.",
+  "notes": "A filler, exactly like English like. Casual.",
+  "example": "Il y avait genre cent personnes.",
+  "readAloud": false
+ },
+ {
+  "french": "Tu vois ce que je veux dire ?",
+  "meaning": "You know what I mean?",
+  "category": "2 Everyday::Conversation",
+  "scenario": "You've explained something awkwardly and want to check your cousin follows.",
+  "scenarioFr": "Tu as mal expliqué quelque chose. Tu vérifies que ton cousin comprend.",
+  "notes": "Often shortened to tu vois ?",
+  "example": "C'est bizarre, tu vois ce que je veux dire ?",
+  "readAloud": false
+ },
+ {
+  "french": "C'est-à-dire ?",
+  "meaning": "Meaning what?",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin says the plan has changed a bit. Ask her to explain.",
+  "scenarioFr": "Ta cousine dit que le plan a un peu changé. Tu lui demandes de préciser.",
+  "notes": "Also used mid-sentence as that is to say.",
+  "example": "— Il y a un petit problème. — C'est-à-dire ?",
+  "readAloud": false
+ },
+ {
+  "french": "Je rigole",
+  "meaning": "I'm joking",
+  "category": "2 Everyday::Conversation",
+  "scenario": "You teased your cousin and she looks hurt. Make clear you were joking.",
+  "scenarioFr": "Tu as taquiné ta cousine et elle a l'air vexée. Tu précises que ce n'était pas sérieux.",
+  "notes": "Rigoler is casual for rire. Also je plaisante.",
+  "example": "Mais non, je rigole !",
+  "readAloud": false
+ },
+ {
+  "french": "Laisse tomber",
+  "meaning": "Forget it",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your explanation is getting too complicated. Tell your cousin not to worry about it.",
+  "scenarioFr": "Ton explication devient trop compliquée. Tu dis à ton cousin d'oublier.",
+  "notes": "Literally let it drop.",
+  "example": "Laisse tomber, c'est pas important.",
+  "readAloud": false
+ },
+ {
+  "french": "Peu importe",
+  "meaning": "Whatever / It doesn't matter",
+  "category": "2 Everyday::Conversation",
+  "scenario": "Your cousin asks if you want pizza or pasta. You genuinely don't mind.",
+  "scenarioFr": "Ton cousin te demande si tu préfères une pizza ou des pâtes. Ça t'est égal.",
+  "notes": "Neutral, not rude. Also ça m'est égal.",
+  "example": "Pizza ou pâtes, peu importe.",
+  "readAloud": false
+ },
+ {
+  "french": "Merci beaucoup",
+  "meaning": "Thanks a lot",
+  "category": "2 Everyday::Politeness",
+  "scenario": "Your aunt sends you a birthday present. Thank her warmly.",
+  "scenarioFr": "Ta tante t'envoie un cadeau d'anniversaire. Tu lui montres ta gratitude.",
+  "notes": "Avoid merci bien, which can sound sarcastic.",
+  "example": "Merci beaucoup pour le cadeau !",
+  "readAloud": false
+ },
+ {
+  "french": "T'es un amour",
+  "meaning": "You're a sweetheart",
+  "category": "2 Everyday::Politeness",
+  "scenario": "Your cousin picks you up from the airport late at night. Show how grateful you are.",
+  "scenarioFr": "Ta cousine vient te chercher à l'aéroport tard le soir. Tu lui montres ta reconnaissance.",
+  "notes": "Affectionate, for family and close friends.",
+  "example": "Merci, t'es un amour !",
+  "readAloud": false
+ },
+ {
+  "french": "De rien",
+  "meaning": "You're welcome",
+  "category": "2 Everyday::Politeness",
+  "scenario": "Your cousin thanks you for the help. Reply.",
+  "scenarioFr": "Ton cousin te remercie pour ton aide. Tu réponds.",
+  "notes": "The standard reply to merci.",
+  "example": "— Merci ! — De rien.",
+  "readAloud": false
+ },
+ {
+  "french": "Pas de quoi",
+  "meaning": "Don't mention it",
+  "category": "2 Everyday::Politeness",
+  "scenario": "Your cousin thanks you for lending her a charger. It was nothing.",
+  "scenarioFr": "Ta cousine te remercie de lui avoir prêté un chargeur. Ce n'était rien.",
+  "notes": "A casual alternative to de rien.",
+  "example": "— Merci pour le chargeur. — Pas de quoi.",
+  "readAloud": false
+ },
+ {
+  "french": "Désolé(e)",
+  "meaning": "Sorry",
+  "category": "2 Everyday::Politeness",
+  "scenario": "You accidentally hung up on your cousin. Apologise.",
+  "scenarioFr": "Tu as raccroché par erreur au nez de ton cousin. Tu t'excuses.",
+  "notes": "Désolée if you're a woman. Same sound.",
+  "example": "Désolé, ça a coupé !",
+  "readAloud": false
+ },
+ {
+  "french": "Excuse-moi",
+  "meaning": "Excuse me / Sorry",
+  "category": "2 Everyday::Politeness",
+  "scenario": "You need to get past your cousin's friend in a crowded room.",
+  "scenarioFr": "Tu dois passer devant l'ami de ton cousin dans une pièce pleine de monde.",
+  "notes": "With strangers or older people: excusez-moi.",
+  "example": "Excuse-moi, je peux passer ?",
+  "readAloud": false
+ },
+ {
+  "french": "Je t'en prie",
+  "meaning": "You're welcome / Go ahead",
+  "category": "2 Everyday::Politeness",
+  "scenario": "Your cousin thanks you for holding the door. Reply a little more politely than usual.",
+  "scenarioFr": "Ton cousin te remercie de lui avoir tenu la porte. Tu réponds poliment.",
+  "notes": "With vous: je vous en prie. Also means please, go ahead.",
+  "example": "— Merci. — Je t'en prie.",
+  "readAloud": false
+ },
+ {
+  "french": "Avec plaisir",
+  "meaning": "With pleasure",
+  "category": "2 Everyday::Politeness",
+  "scenario": "Your aunt asks if you'd like to come for dinner. Accept gladly.",
+  "scenarioFr": "Ta tante te propose de venir dîner. Tu acceptes avec joie.",
+  "notes": "For accepting invitations, or replying to thanks.",
+  "example": "— Tu restes manger ? — Avec plaisir !",
+  "readAloud": false
+ },
+ {
+  "french": "Comment va la famille ?",
+  "meaning": "How's the family?",
+  "category": "2 Everyday::Family and life",
+  "scenario": "You call your uncle and want to ask after everyone at home.",
+  "scenarioFr": "Tu appelles ton oncle et tu veux avoir des nouvelles de tout le monde à la maison.",
+  "notes": "Also tout le monde va bien ?",
+  "example": "Salut tonton ! Comment va la famille ?",
+  "readAloud": false
+ },
+ {
+  "french": "Passe le bonjour à …",
+  "meaning": "Say hi to … for me",
+  "category": "2 Everyday::Family and life",
+  "scenario": "You're ending a call with your cousin and want her to greet her mum from you.",
+  "scenarioFr": "Tu termines un appel avec ta cousine. Tu veux qu'elle salue sa mère de ta part.",
+  "notes": "Passe le bonjour à ta mère means say hi to your mum.",
+  "example": "Passe le bonjour à tes parents !",
+  "readAloud": false
+ },
+ {
+  "french": "Je pense à toi",
+  "meaning": "Thinking of you",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin is having a hard week. Send her a short caring message.",
+  "scenarioFr": "Ta cousine passe une semaine difficile. Tu lui envoies un petit message affectueux.",
+  "notes": "Penser à means to think about.",
+  "example": "Courage, je pense à toi.",
+  "readAloud": false
+ },
+ {
+  "french": "Prends soin de toi",
+  "meaning": "Take care",
+  "category": "2 Everyday::Family and life",
+  "scenario": "You're ending a conversation with your cousin who has been unwell.",
+  "scenarioFr": "Tu termines une conversation avec ton cousin qui a été malade.",
+  "notes": "With vous: prenez soin de vous.",
+  "example": "Repose-toi, prends soin de toi.",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis au boulot",
+  "meaning": "I'm at work",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin calls during your working day. Tell her where you are.",
+  "scenarioFr": "Ta cousine t'appelle pendant ta journée de travail. Tu lui dis où tu es.",
+  "notes": "Boulot is casual for travail.",
+  "example": "Je suis au boulot, je te rappelle.",
+  "readAloud": false
+ },
+ {
+  "french": "Je viens de rentrer",
+  "meaning": "I've just got home",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin asks if you're home yet. You walked in a minute ago.",
+  "scenarioFr": "Ta cousine demande si tu es à la maison. Tu es arrivé il y a une minute.",
+  "notes": "Venir de + verb means to have just done something.",
+  "example": "Je viens de rentrer, je suis crevé.",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis occupé(e) en ce moment",
+  "meaning": "I'm busy right now",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin calls while you're in the middle of something.",
+  "scenarioFr": "Ton cousin t'appelle pendant que tu fais quelque chose d'important.",
+  "notes": "Occupée if you're a woman.",
+  "example": "Je suis occupé en ce moment, je te rappelle.",
+  "readAloud": false
+ },
+ {
+  "french": "Je t'appelle plus tard",
+  "meaning": "I'll call you later",
+  "category": "2 Everyday::Family and life",
+  "scenario": "You can't talk now but want to speak to your aunt this evening.",
+  "scenarioFr": "Tu ne peux pas parler maintenant, mais tu veux parler à ta tante ce soir.",
+  "notes": "Also je te rappelle, I'll call you back.",
+  "example": "Je t'appelle plus tard, bisous !",
+  "readAloud": false
+ },
+ {
+  "french": "On s'appelle ?",
+  "meaning": "Shall we call?",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Texting is getting long. Suggest a call to your cousin instead.",
+  "scenarioFr": "Vous écrivez beaucoup de messages. Tu proposes à ta cousine de parler au téléphone.",
+  "notes": "S'appeler means to call each other.",
+  "example": "C'est long à écrire, on s'appelle ?",
+  "readAloud": false
+ },
+ {
+  "french": "Envoie-moi une photo",
+  "meaning": "Send me a photo",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin got a new puppy. You want to see it.",
+  "scenarioFr": "Ta cousine a un nouveau chiot. Tu veux le voir.",
+  "notes": "In commands, moi goes after the verb.",
+  "example": "Trop mignon ! Envoie-moi une photo !",
+  "readAloud": false
+ },
+ {
+  "french": "Joyeux anniversaire !",
+  "meaning": "Happy birthday!",
+  "category": "2 Everyday::Family and life",
+  "scenario": "It's your cousin's birthday today. Message her.",
+  "scenarioFr": "C'est le jour de la naissance de ta cousine. Tu lui écris.",
+  "notes": "Also bon anniversaire.",
+  "example": "Joyeux anniversaire, profite bien !",
+  "readAloud": false
+ },
+ {
+  "french": "Félicitations !",
+  "meaning": "Congratulations!",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin just graduated. Congratulate her.",
+  "scenarioFr": "Ta cousine vient d'obtenir son diplôme. Tu lui écris.",
+  "notes": "Also bravo !",
+  "example": "Félicitations pour ton diplôme !",
+  "readAloud": false
+ },
+ {
+  "french": "Bon courage !",
+  "meaning": "Hang in there! / Good luck!",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin has a long night shift ahead. Encourage her.",
+  "scenarioFr": "Ta cousine commence une longue nuit de travail. Tu l'encourages.",
+  "notes": "For something hard that needs effort, like exams, work or moving house.",
+  "example": "Bon courage pour tes examens !",
+  "readAloud": false
+ },
+ {
+  "french": "Bon appétit !",
+  "meaning": "Enjoy your meal!",
+  "category": "2 Everyday::Family and life",
+  "scenario": "The family sits down to eat. Say what everyone says.",
+  "scenarioFr": "La famille se met à table. Tu dis ce que tout le monde dit avant de manger.",
+  "notes": "Said before eating, by anyone at the table.",
+  "example": "À table ! Bon appétit !",
+  "readAloud": false
+ },
+ {
+  "french": "Bonne chance !",
+  "meaning": "Good luck!",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin is waiting for her exam results. Wish her luck.",
+  "scenarioFr": "Ta cousine attend ses résultats d'examen. Tu lui souhaites que tout se passe bien.",
+  "notes": "For luck, when effort can't change the outcome. For effort, say bon courage.",
+  "example": "Bonne chance pour les résultats !",
+  "readAloud": false
+ },
+ {
+  "french": "Ça te va ?",
+  "meaning": "Does that work for you?",
+  "category": "2 Everyday::Family and life",
+  "scenario": "You suggest meeting at 3pm. Check that suits your cousin.",
+  "scenarioFr": "Tu proposes de se voir à 15 heures. Tu vérifies que c'est bon pour ta cousine.",
+  "notes": "Also for clothes: ça te va bien, it suits you.",
+  "example": "Samedi à 15 heures, ça te va ?",
+  "readAloud": false
+ },
+ {
+  "french": "C'est pas mal",
+  "meaning": "It's pretty good",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin asks what you think of her new flat. You like it.",
+  "scenarioFr": "Ta cousine te demande ce que tu penses de son nouvel appartement. Tu le trouves bien.",
+  "notes": "An understatement. Usually means quite good.",
+  "example": "Le film ? C'est pas mal.",
+  "readAloud": false
+ },
+ {
+  "french": "Pas mal du tout",
+  "meaning": "Not bad at all",
+  "category": "2 Everyday::Family and life",
+  "scenario": "Your cousin cooked for the first time and it's genuinely good. Tell him.",
+  "scenarioFr": "Ton cousin a cuisiné pour la première fois et c'est vraiment bon. Tu le lui dis.",
+  "notes": "Stronger than pas mal.",
+  "example": "Ton gâteau ? Pas mal du tout !",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis à la maison",
+  "meaning": "I'm at home",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks where you are. You're home.",
+  "scenarioFr": "Ton cousin te demande où tu es. Tu es chez toi.",
+  "notes": "Être, to be: je suis, tu es, il, elle and on est, nous sommes, vous êtes, ils sont.",
+  "example": "Tu es où ? Je suis au travail.",
+  "readAloud": false
+ },
+ {
+  "french": "Tu as quel âge ?",
+  "meaning": "How old are you?",
+  "category": "3 Grammar",
+  "scenario": "You meet your cousin's new friend and want to ask how old she is.",
+  "scenarioFr": "Tu rencontres la nouvelle amie de ton cousin. Tu veux connaître son âge.",
+  "notes": "Age uses avoir, to have: j'ai vingt ans. Avoir: j'ai, tu as, il a, on a, nous avons, vous avez, ils ont.",
+  "example": "Il a quel âge, ton frère ?",
+  "readAloud": false
+ },
+ {
+  "french": "Je vais manger",
+  "meaning": "I'm going to eat",
+  "category": "3 Grammar",
+  "scenario": "Your cousin calls and asks what you're about to do. Your dinner is ready.",
+  "scenarioFr": "Ton cousin t'appelle et demande ce que tu fais tout de suite. Ton dîner est prêt.",
+  "notes": "Near future: aller + infinitive. The everyday way to talk about the future: je vais partir, on va voir.",
+  "example": "Ce soir, on va regarder un film.",
+  "readAloud": false
+ },
+ {
+  "french": "Je viens d'arriver",
+  "meaning": "I've just arrived",
+  "category": "3 Grammar",
+  "scenario": "Your cousin texts asking if you've reached the station. You got there a moment ago.",
+  "scenarioFr": "Ta cousine demande si tu es à la gare. Tu y es depuis une minute.",
+  "notes": "Recent past: venir de + infinitive.",
+  "example": "Il vient de partir.",
+  "readAloud": false
+ },
+ {
+  "french": "J'ai vu le film hier",
+  "meaning": "I saw the film yesterday",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks if you've seen the new film. You watched it yesterday.",
+  "scenarioFr": "Ton cousin te demande si tu connais le nouveau film. Tu l'as regardé hier.",
+  "notes": "Spoken past (passé composé): avoir + past participle. It covers both I saw and I have seen.",
+  "example": "Tu as mangé ? J'ai mangé à midi.",
+  "readAloud": false
+ },
+ {
+  "french": "Je suis allé(e) au ciné",
+  "meaning": "I went to the cinema",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks what you did on Saturday. You went to see a film.",
+  "scenarioFr": "Ta cousine te demande ce que tu as fait samedi. Tu as vu un film dans une salle.",
+  "notes": "Verbs of movement take être in the past: aller, venir, partir, arriver, rester, sortir, rentrer. The participle agrees: allée for a woman.",
+  "example": "Elle est partie à huit heures.",
+  "readAloud": false
+ },
+ {
+  "french": "Je comprends pas",
+  "meaning": "I don't understand",
+  "category": "3 Grammar",
+  "scenario": "Your cousin explains the rules of a card game and you're completely lost.",
+  "scenarioFr": "Ton cousin t'explique les règles d'un jeu de cartes. Tu es perdu.",
+  "notes": "Spoken French drops ne and keeps pas after the verb. Written and formal: je ne comprends pas.",
+  "example": "Je veux pas y aller.",
+  "readAloud": false
+ },
+ {
+  "french": "Tu viens ce soir ?",
+  "meaning": "Are you coming tonight?",
+  "category": "3 Grammar",
+  "scenario": "You want to know, casually, if your cousin is coming to the party.",
+  "scenarioFr": "Tu veux savoir si ton cousin sera à la fête ce soir.",
+  "notes": "Most spoken questions are a normal sentence with rising intonation.",
+  "example": "Tu as faim ?",
+  "readAloud": false
+ },
+ {
+  "french": "Est-ce que tu as faim ?",
+  "meaning": "Are you hungry?",
+  "category": "3 Grammar",
+  "scenario": "You want to ask your little cousin clearly whether she wants something to eat.",
+  "scenarioFr": "Tu veux demander clairement à ta petite cousine si elle veut manger.",
+  "notes": "Est-ce que turns any sentence into a yes or no question. It sounds like ess-keu.",
+  "example": "Est-ce que tu viens demain ?",
+  "readAloud": false
+ },
+ {
+  "french": "On y va ?",
+  "meaning": "Shall we go?",
+  "category": "3 Grammar",
+  "scenario": "You're ready to leave the house with your cousins.",
+  "scenarioFr": "Tu es prêt à partir avec tes cousins.",
+  "notes": "Spoken French uses on for we, with the il form of the verb: on va, on mange. Nous is more formal. Y means there.",
+  "example": "On mange où ce soir ?",
+  "readAloud": false
+ },
+ {
+  "french": "Vous pouvez m'aider ?",
+  "meaning": "Can you help me?",
+  "category": "3 Grammar",
+  "scenario": "You're lost and ask an older lady in the street for help.",
+  "scenarioFr": "Tu es perdu et tu demandes de l'aide à une dame âgée dans la rue.",
+  "notes": "Vous for strangers, older people and formal situations. Tu for family, friends and people your age.",
+  "example": "Excusez-moi, vous avez l'heure ?",
+  "readAloud": false
+ },
+ {
+  "french": "C'est mon cousin",
+  "meaning": "This is my cousin",
+  "category": "3 Grammar",
+  "scenario": "You introduce your cousin to a friend.",
+  "scenarioFr": "Tu présentes le fils de ton oncle à un ami.",
+  "notes": "C'est + noun introduces or identifies. Il est + adjective or job, without un: il est sympa, il est médecin.",
+  "example": "C'est ma sœur, elle est très drôle.",
+  "readAloud": false
+ },
+ {
+  "french": "Il y a un problème",
+  "meaning": "There's a problem",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks if everything is OK with the booking. It isn't.",
+  "scenarioFr": "Ta cousine demande si tout va bien avec la réservation. Ce n'est pas le cas.",
+  "notes": "Il y a means there is and there are. In speech often y'a.",
+  "example": "Il y a beaucoup de monde.",
+  "readAloud": false
+ },
+ {
+  "french": "Je voudrais un café",
+  "meaning": "I'd like a coffee",
+  "category": "3 Grammar",
+  "scenario": "You're at a café counter in Paris and order politely.",
+  "scenarioFr": "Tu es au comptoir d'un café à Paris. Tu commandes poliment une boisson chaude.",
+  "notes": "Je voudrais is the polite I would like. Je veux, I want, can sound blunt to strangers.",
+  "example": "Je voudrais l'addition, s'il vous plaît.",
+  "readAloud": false
+ },
+ {
+  "french": "Je peux venir ?",
+  "meaning": "Can I come?",
+  "category": "3 Grammar",
+  "scenario": "Your cousins are going to the beach. You'd like to join them.",
+  "scenarioFr": "Tes cousins vont à la plage. Tu aimerais les accompagner.",
+  "notes": "Pouvoir + infinitive means can: je peux, tu peux, on peut.",
+  "example": "Tu peux m'envoyer l'adresse ?",
+  "readAloud": false
+ },
+ {
+  "french": "Il faut partir",
+  "meaning": "We need to go",
+  "category": "3 Grammar",
+  "scenario": "It's late and you'll miss the train if you don't leave now.",
+  "scenarioFr": "Il est tard et vous allez rater le train.",
+  "notes": "Il faut + infinitive means it's necessary to, we need to.",
+  "example": "Il faut acheter du pain.",
+  "readAloud": false
+ },
+ {
+  "french": "Tu veux du thé ?",
+  "meaning": "Do you want some tea?",
+  "category": "3 Grammar",
+  "scenario": "Your cousin has just arrived at your place. Offer her a hot drink.",
+  "scenarioFr": "Ta cousine vient d'arriver chez toi. Tu lui proposes une boisson chaude.",
+  "notes": "Du, de la, des mean some. French needs them where English drops them: je mange du pain. After a negative they become de: je veux pas de thé.",
+  "example": "Je vais acheter des fruits.",
+  "readAloud": false
+ },
+ {
+  "french": "J'ai envie de sortir",
+  "meaning": "I feel like going out",
+  "category": "3 Grammar",
+  "scenario": "It's Friday night and you want to go out and have fun.",
+  "scenarioFr": "C'est vendredi soir et tu veux aller t'amuser dehors.",
+  "notes": "Avoir envie de + verb or noun means to feel like.",
+  "example": "J'ai envie d'une glace.",
+  "readAloud": false
+ },
+ {
+  "french": "C'était trop bien",
+  "meaning": "It was so good",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks how the wedding was. You loved it.",
+  "scenarioFr": "Ta cousine te demande comment s'est passé le mariage. Tu as adoré.",
+  "notes": "C'était (imparfait) describes how something was. Use it for descriptions and feelings in the past.",
+  "example": "Il faisait beau, c'était génial.",
+  "readAloud": false
+ },
+ {
+  "french": "Je t'appelle demain",
+  "meaning": "I'll call you tomorrow",
+  "category": "3 Grammar",
+  "scenario": "You're ending a chat and promise to ring your cousin tomorrow.",
+  "scenarioFr": "Tu termines la conversation et tu promets de téléphoner à ton cousin demain.",
+  "notes": "Object pronouns go before the verb: je t'appelle, je le vois, tu me dis.",
+  "example": "Je te dis ça ce soir.",
+  "readAloud": false
+ },
+ {
+  "french": "On se voit demain",
+  "meaning": "See you tomorrow",
+  "category": "3 Grammar",
+  "scenario": "You'll meet your cousin tomorrow and confirm it as you leave.",
+  "scenarioFr": "Tu vas retrouver ta cousine demain. Tu le confirmes en partant.",
+  "notes": "Se + verb for each other or oneself: se voir, s'appeler, se lever.",
+  "example": "On s'appelle ce week-end ?",
+  "readAloud": false
+ },
+ {
+  "french": "J'y vais",
+  "meaning": "I'm off / I'm going there",
+  "category": "3 Grammar",
+  "scenario": "You're leaving your aunt's place and announce it.",
+  "scenarioFr": "Tu quittes la maison de ta tante et tu l'annonces.",
+  "notes": "Y replaces a place: je vais à Paris becomes j'y vais. Also means I'm off.",
+  "example": "Tu vas au marché ? Oui, j'y vais.",
+  "readAloud": false
+ },
+ {
+  "french": "J'en ai deux",
+  "meaning": "I've got two (of them)",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks if you have a spare charger. You've got two.",
+  "scenarioFr": "Ta cousine demande si tu as un chargeur de rechange. Tu possèdes deux chargeurs.",
+  "notes": "En replaces a quantity of something already mentioned: tu as des frères ? J'en ai un.",
+  "example": "Tu veux des bonbons ? J'en veux un.",
+  "readAloud": false
+ },
+ {
+  "french": "Ça me plaît",
+  "meaning": "I like it",
+  "category": "3 Grammar",
+  "scenario": "Your cousin asks what you think of the present she chose for you. You like it.",
+  "scenarioFr": "Ta cousine te demande ton avis sur le cadeau. Tu le trouves bien.",
+  "notes": "Plaire works back to front like manquer: the thing liked is the subject. Ça te plaît ? means do you like it?",
+  "example": "Paris, ça te plaît ?",
+  "readAloud": false
+ },
+ {
+  "french": "J'apprends le français depuis un mois",
+  "meaning": "I've been learning French for a month",
+  "category": "3 Grammar",
+  "scenario": "Your cousin's friend asks how long you've been learning French.",
+  "scenarioFr": "Un ami de ta cousine te demande combien de temps tu étudies cette langue.",
+  "notes": "Depuis + present tense means have been doing for or since. English uses a past form, French uses the present.",
+  "example": "J'habite à Londres depuis trois ans.",
+  "readAloud": false
+ },
+ {
+  "french": "Je me lève tôt demain",
+  "meaning": "I'm getting up early tomorrow",
+  "category": "3 Grammar",
+  "scenario": "Your cousin suggests staying up late. You can't, you have an early start.",
+  "scenarioFr": "Ton cousin propose de veiller tard. Tu ne peux pas, ton réveil sonne très tôt.",
+  "notes": "Reflexive verbs carry me, te, se: je me lève, tu te couches, on s'habille.",
+  "example": "Tu te couches à quelle heure ?",
+  "readAloud": false
+ },
+ {
+  "french": "Une pizza et un café, s'il vous plaît",
+  "meaning": "A pizza and a coffee, please",
+  "category": "3 Grammar",
+  "scenario": "You order lunch at a café counter.",
+  "scenarioFr": "Tu commandes ton déjeuner au comptoir.",
+  "notes": "Every noun is masculine (un, le) or feminine (une, la). Learn nouns with their article, never alone.",
+  "example": "Un croissant et une baguette.",
+  "readAloud": false
+ },
+ {
+  "french": "Ils parlent",
+  "meaning": "They're talking",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Final -ent on verbs is silent, so il parle and ils parlent sound the same.",
+  "example": "Elles mangent.",
+  "readAloud": true
+ },
+ {
+  "french": "Petit, grand, tard",
+  "meaning": "small, big, late",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Most final consonants are silent: peti, gran, tar. Many words ending in c, r, f or l are exceptions: sac, mer, neuf, sel.",
+  "example": "Il est petit.",
+  "readAloud": true
+ },
+ {
+  "french": "Les amis",
+  "meaning": "the friends",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Liaison: a silent final consonant is pronounced when the next word starts with a vowel: lé-z-ami.",
+  "example": "Vous avez deux enfants.",
+  "readAloud": true
+ },
+ {
+  "french": "J'ai, c'est, l'eau",
+  "meaning": "I have, it is, the water",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Elision: je, le, la, ce and ne drop their vowel before a vowel sound and join the next word.",
+  "example": "Je l'aime, j'arrive.",
+  "readAloud": true
+ },
+ {
+  "french": "Enfant, temps",
+  "meaning": "child, time",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Nasal an, en, am, em: an open ah through the nose, with no n sound at the end.",
+  "example": "Il prend son temps.",
+  "readAloud": true
+ },
+ {
+  "french": "Bonjour, mon nom",
+  "meaning": "hello, my name",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Nasal on and om: rounded lips, like on without finishing the n.",
+  "example": "On a bon goût.",
+  "readAloud": true
+ },
+ {
+  "french": "Vin, pain, un",
+  "meaning": "wine, bread, one",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Nasal in, ain, ein and un: like the a in sang, said through the nose. Most speakers say un the same way.",
+  "example": "Un bon vin.",
+  "readAloud": true
+ },
+ {
+  "french": "Tu, tout",
+  "meaning": "you, all",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "u: say ee with rounded lips. ou: like English oo. Mixing them changes the word: dessus (on top) and dessous (underneath).",
+  "example": "Tu as tout ?",
+  "readAloud": true
+ },
+ {
+  "french": "Rouge, très, Paris",
+  "meaning": "red, very, Paris",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "The French r is made at the back of the throat, a soft gargle, never rolled with the tongue.",
+  "example": "Il arrive à Paris.",
+  "readAloud": true
+ },
+ {
+  "french": "Été, mère",
+  "meaning": "summer, mother",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "é is closed, like ay without the y glide. è and ê are open, like the e in bed.",
+  "example": "Mon frère est né en été.",
+  "readAloud": true
+ },
+ {
+  "french": "Deux, peur",
+  "meaning": "two, fear",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "eu is closed in deux (say é with rounded lips) and open in peur and heure.",
+  "example": "J'ai deux heures.",
+  "readAloud": true
+ },
+ {
+  "french": "Moi, trois, voiture",
+  "meaning": "me, three, car",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "oi always sounds like wa.",
+  "example": "Le soir, chez moi.",
+  "readAloud": true
+ },
+ {
+  "french": "Montagne, gagner",
+  "meaning": "mountain, to win",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "gn sounds like the ny in canyon.",
+  "example": "Il a gagné.",
+  "readAloud": true
+ },
+ {
+  "french": "Chat, chercher",
+  "meaning": "cat, to look for",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "ch sounds like English sh, never tch.",
+  "example": "Je cherche le chat.",
+  "readAloud": true
+ },
+ {
+  "french": "L'hôtel, les hommes",
+  "meaning": "the hotel, the men",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "h is silent. Most words with h still take elision and liaison: l'hôtel, lé-z-homme.",
+  "example": "J'habite ici.",
+  "readAloud": true
+ },
+ {
+  "french": "Quoi, qui, quatre",
+  "meaning": "what, who, four",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "qu is just a k sound. The u is silent.",
+  "example": "Qui est là ?",
+  "readAloud": true
+ },
+ {
+  "french": "Parler, parlez, parlé",
+  "meaning": "to speak, you speak, spoken",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "-er, -ez and -é all sound like é at the end of a word.",
+  "example": "Vous avez parlé ?",
+  "readAloud": true
+ },
+ {
+  "french": "Chuis, t'es, y'a",
+  "meaning": "I'm, you're, there's",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "Fast speech squeezes words: je suis becomes chuis, tu es becomes t'es, il y a becomes y'a. You'll hear these constantly. You don't have to say them.",
+  "example": "Y'a personne, chuis tout seul.",
+  "readAloud": true
+ },
+ {
+  "french": "Attention, nation",
+  "meaning": "attention, nation",
+  "category": "1 Sounds",
+  "scenario": "",
+  "scenarioFr": "",
+  "notes": "-tion sounds like syon, never shun.",
+  "example": "Attention à la marche.",
+  "readAloud": true
+ }
+]

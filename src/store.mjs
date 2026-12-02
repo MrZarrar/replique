@@ -128,7 +128,9 @@ export function openCollection(path) {
         readAloud: input.readAloud === true,
         category: validCategory(input.category),
         // A hand-written pack entry already has everything the model would write.
-        ...(!placeholderPrompt({ prompt, meaning }) && scenarioFr && example && context
+        // Read-aloud notes (sounds) have no situation by design, so notes and an example are enough.
+        ...((!placeholderPrompt({ prompt, meaning }) && scenarioFr && example && context) ||
+        (input.readAloud === true && example && context)
           ? { enrichedWith: "pack" }
           : {}),
         variants: Array.isArray(input.variants)
