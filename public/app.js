@@ -331,8 +331,8 @@ const plainFields = [
   "modelUrl",
   "modelName",
   "tutor",
-  "lookup",
 ];
+const usesNames = ["context", "notes", "check", "cards"];
 const secretFields = ["noctisToken", "ankiKey", "translateKey"];
 const lockedText = (state) =>
   state.source === "noctis"
@@ -352,6 +352,12 @@ function fillSettings(settings, choices) {
     const hint = el(name + "-hint");
     if (hint) hint.textContent = lockedText(settings[name] || {});
   }
+  const uses = settings.uses || {};
+  for (const name of usesNames) {
+    el("uses-" + name).checked = uses.value?.[name] !== false;
+    el("uses-" + name).disabled = !!uses.locked;
+  }
+  el("uses-hint").textContent = lockedText(uses);
   for (const name of secretFields) {
     const state = settings[name] || {};
     el(name).value = "";
@@ -386,6 +392,10 @@ bind("settings-form", "submit", async () => {
   const body = {};
   for (const name of [...plainFields, ...secretFields])
     if (!el(name).disabled) body[name] = el(name).value.trim();
+  if (!el("uses-context").disabled)
+    body.uses = Object.fromEntries(
+      usesNames.map((name) => [name, el("uses-" + name).checked]),
+    );
   el("settings-result").textContent = "Saving and checking…";
   try {
     const result = await api("settings", body);

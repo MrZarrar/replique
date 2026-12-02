@@ -29,6 +29,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       }
     }
     if (message.type === "explain") return palace("explain", message.body);
+    if (message.type === "explain-context")
+      return palace("explain/context", message.body);
     if (message.type === "save") {
       const body = message.body;
       const url = new URL(sender.tab.url || sender.url);

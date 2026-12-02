@@ -240,7 +240,8 @@ export function explainFrench(text, line = "") {
 }
 export function parseDump(text) {
   const items = [],
-    issues = [];
+    issues = [],
+    intentions = [];
   let last;
   function add(expression, translation = "", line = "") {
     const [first, ...variants] = expression
@@ -249,7 +250,9 @@ export function parseDump(text) {
       .filter(Boolean);
     if (!first) return;
     last = explainFrench(first, line);
+    last.meaningFrom = last.meaning ? "catalogue" : "";
     if (translation) {
+      last.meaningFrom = "you";
       last.meaning = clean(translation);
       last.prompt = 'How would you say "' + last.meaning + '" in French?';
     }
@@ -285,6 +288,7 @@ export function parseDump(text) {
       }
       const value = clean(field[2]);
       if (/^(English|Anglais|EN|Meaning|Translation)$/iu.test(field[1])) {
+        last.meaningFrom = "you";
         last.meaning = value;
         last.prompt = 'How would you say "' + value + '" in French?';
       } else if (/^variant/iu.test(field[1]))
@@ -325,13 +329,16 @@ export function parseDump(text) {
       add(reverse ? pair[2] : pair[1], reverse ? pair[1] : pair[2]);
     } else if (!field && direction(value) < 0) {
       if (last && !last.meaning) {
+        last.meaningFrom = "you";
         last.meaning = clean(value);
         last.prompt = 'How would you say "' + last.meaning + '" in French?';
       } else {
         last = undefined;
-        issues.push("Line " + (i + 1) + " needs a French expression.");
+        const issue = "Line " + (i + 1) + " needs a French expression.";
+        issues.push(issue);
+        intentions.push({ issue, text: clean(value) });
       }
     } else add(value);
   }
-  return { items, issues };
+  return { items, issues, intentions };
 }

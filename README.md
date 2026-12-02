@@ -37,7 +37,7 @@ The environment variables below do the same job and take precedence over saved v
 | --- | --- | --- |
 | Thought Palace | `PALACE_NOCTIS_URL`, `PALACE_NOCTIS_TOKEN` | Imports phrase dumps and publishes a **French** book with linked expression quotes. The configured core needs Palace write access. |
 | Anki Desktop | `PALACE_ANKI_URL` (normally `http://127.0.0.1:8765`), optional `PALACE_ANKI_KEY`, `PALACE_ANKI_DECK` (default `Réplique`) | Uses the running profile's AnkiConnect v6 endpoint. Notes made in an earlier deck stay there and keep updating. A note has separate comprehension and production cards. Later examples update the note in place. |
-| Model | `PALACE_TUTOR` (`off`, `local`, `codex:gpt-6-luna`, `codex:gpt-6.1-terra`, `codex:gpt-6.1-sol` or `claude:claude-sonnet-5-5`), `PALACE_LOOKUP` (`google` or `tutor`, default `google`) | Builds the Anki cards and interprets rough phrase dumps. Defaults to `local` when a local model is set, otherwise `off`. See [Choosing the model](#choosing-the-model). |
+| Model | `PALACE_TUTOR` (`off`, `local`, `codex:gpt-6-luna`, `codex:gpt-6.1-terra`, `codex:gpt-6.1-sol` or `claude:claude-sonnet-5-5`), `PALACE_MODEL_USES` (a comma list of `context`, `notes`, `check`, `cards`, or `none`; default all four) | Adds context, checks meanings and builds the Anki cards. Defaults to `local` when a local model is set, otherwise `off`. See [Choosing the model](#choosing-the-model). |
 | Local model | `PALACE_MODEL_URL` (for example `http://127.0.0.1:1234/v1`), `PALACE_MODEL_NAME` | A loaded LM Studio chat model that supports JSON responses. Used when the model choice is `local`. |
 | Google Translate | Optional `PALACE_TRANSLATE_KEY` | A Cloud Translation API key. Without one, lookups use Google's free web endpoint, which is unofficial and can be rate limited. |
 | Storage | Optional `PALACE_DATA_PATH` | Defaults to `.palace-french/collection.sqlite` in the user's home folder. |
@@ -46,9 +46,20 @@ The environment variables below do the same job and take precedence over saved v
 
 Pick the model in **Connections**. The local LM Studio model, the Codex models (GPT-6 Luna, GPT-6.1 Terra, GPT-6.1 Sol) and Claude Sonnet 5.5 are available. Codex and Claude run through the `codex` and `claude` command line tools you are already signed in to, so they use your ChatGPT or Claude subscription. Réplique never uses an API key for them and does not pass `claude --bare`. Each call runs in an empty temporary folder with no tools, and the prompt travels on standard input.
 
-Subtitle and selection lookups use Google Translate by default, which is fast and needs no model. Choose **The model** for lookups to get contextual explanations instead. The model always builds the cards: for each new expression it fills the usage context, a recall prompt and up to six variants, keeping your French and meaning unchanged. An expression you edit yourself is left alone. It also interprets phrase dumps. When it is off or fails, Google translates the lines that have no meaning.
+Google Translate answers first, because it is fast. The model is used only where it adds something, and four switches under **Use the model for** in **Connections** decide where. They all start on once you choose a model and do nothing when the model is off.
 
-From a French room in Noctis Thought Palace the same model, lookup and deck settings can be changed remotely. Those fields then show **Set in Noctis**, and an environment variable still wins. Réplique publishes its health back to a hidden Palace entry for Noctis.
+| Switch | What the model does |
+| --- | --- |
+| Explain subtitles in context | A subtitle lookup asks the model by itself when Google returns the text unchanged or nothing and nothing else knows the expression. The study view also gets an **Explain in context** button that sends the neighbouring subtitle lines and the page title. |
+| Understand rough notes | Lines Google cannot translate, and lines that look like an English intention, go to the model in one call. The rest of the dump never reaches it. |
+| Check Google meanings | The model checks a meaning that came from Google, and corrects it when it is wrong. That card waits for the check before it goes to Anki, or goes out after three failed checks. |
+| Write the cards | The model fills the usage context, a recall prompt and up to six variants, keeping your French and meaning. |
+
+Meanings you typed, catalogue meanings and meanings you edited are never changed by the model. An expression you edit yourself is left alone.
+
+Codex runs with a private, temporary Codex home that holds only your ChatGPT sign-in, so your own `AGENTS.md` instructions and Codex settings are never sent with the French prompts.
+
+From a French room in Noctis Thought Palace the same model, switches and deck settings can be changed remotely. Those fields then show **Set in Noctis**, and an environment variable still wins. Réplique publishes its health back to a hidden Palace entry for Noctis.
 
 For Anki, install the add-on. When cards are waiting and Anki is closed, Réplique starts it (at most once every five minutes) and syncs to AnkiWeb after adding cards, so AnkiMobile gets them. Set `PALACE_ANKI_PATH` for a non-standard install, or `off` to stop the auto-start. Anki owns the review schedule. [AnkiConnect setup](https://github.com/FooSoft/anki-connect#install-and-run)
 

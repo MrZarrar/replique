@@ -50,6 +50,10 @@ function sourceOf(source, french) {
   };
 }
 
+// Where an entry's meaning came from. The server decides which of these a client may claim.
+export const MEANING_SOURCES = ["you", "catalogue", "google", "model"];
+const placeholderPrompt = (e) =>
+  !e.prompt || e.prompt === e.meaning || e.prompt.startsWith("How would you say");
 const pending = () => ({ status: "pending", ref: "", error: "" });
 export function openCollection(path) {
   const db = new DatabaseSync(path);
@@ -111,6 +115,9 @@ export function openCollection(path) {
               .filter(Boolean)
               .slice(0, 12)
           : [],
+        meaningFrom: MEANING_SOURCES.includes(input.meaningFrom)
+          ? input.meaningFrom
+          : "you",
         scope: input.scope === "line" ? "line" : "expression",
         examples: [source],
         createdAt: new Date().toISOString(),
@@ -150,6 +157,7 @@ export function openCollection(path) {
               .slice(0, 12)
           : current.variants,
         enrichedWith: "manual",
+        meaningFrom: "manual",
         version: current.version + 1,
       });
       for (const target of ["anki", "palace"])
@@ -167,10 +175,7 @@ export function openCollection(path) {
       const current = store.get(id);
       if (!current || current.enrichedWith) return null;
       const prompt = clean(input.prompt);
-      const placeholder =
-        !current.prompt ||
-        current.prompt === current.meaning ||
-        current.prompt.startsWith("How would you say");
+      const placeholder = placeholderPrompt(current);
       Object.assign(current, {
         context: current.context || clean(input.context),
         prompt: placeholder && prompt ? prompt : current.prompt,
@@ -189,6 +194,41 @@ export function openCollection(path) {
         current.sync[target].status = "pending";
       update(current);
       return current;
+    },
+    // The model's check of a Google meaning. Identity is recomputed; a collision with another
+    // entry leaves the entry untouched and returns null so the caller counts it as a failed attempt.
+    checkMeaning(id, input) {
+      const current = store.get(id);
+      if (!current || current.meaningFrom !== "google") return null;
+      const meaning = clean(input) || current.meaning;
+      const identity = JSON.stringify([key(current.french), key(meaning)]);
+      const other = decode(byIdentity.get(identity));
+      if (other && other.id !== id) return null;
+      const changed = key(meaning) !== key(current.meaning);
+      if (changed) {
+        if (placeholderPrompt(current))
+          current.prompt = current.prompt.startsWith("How would you say")
+            ? "How would you say \"" + meaning + "\" in French?"
+            : meaning;
+        current.meaning = meaning;
+        current.version++;
+        for (const target of ["anki", "palace"])
+          current.sync[target].status = "pending";
+      }
+      current.meaningFrom = "model-checked";
+      db.prepare("UPDATE phrases SET identity=?, data=? WHERE id=?").run(
+        identity,
+        JSON.stringify(current),
+        id,
+      );
+      return current;
+    },
+    // Counts a failed model check so a Google meaning is not held back for ever.
+    failCheck(id) {
+      const current = store.get(id);
+      if (!current) return;
+      current.checks = (current.checks ?? 0) + 1;
+      update(current);
     },
     settings() {
       const row = db

@@ -65,6 +65,10 @@ test("makeTutor validates the choice and reads Codex and Claude answers", async 
     "--skip-git-repo-check",
   ]);
   assert.ok(call.args.includes("read-only") && call.args.at(-1) === "-");
+  // Codex gets a private CODEX_HOME with only the sign-in, never the owner's instructions.
+  assert.ok(call.args.includes("--ignore-user-config"));
+  assert.ok(call.env.CODEX_HOME && call.env.CODEX_HOME !== process.env.CODEX_HOME);
+  assert.equal(existsSync(call.env.CODEX_HOME), false);
   assert.match(call.input, /ça marche/);
   assert.equal(existsSync(call.cwd), false);
 
@@ -226,11 +230,8 @@ test("remote settings: environment beats Noctis beats the saved value, and inval
     locked: true,
     source: "env",
   });
-  assert.deepEqual(settings.lookup, {
-    value: "tutor",
-    locked: true,
-    source: "noctis",
-  });
+  // The retired lookup setting is accepted and ignored.
+  assert.equal(settings.lookup, undefined);
   assert.deepEqual(settings.deck, {
     value: "From Noctis",
     locked: true,
@@ -240,11 +241,11 @@ test("remote settings: environment beats Noctis beats the saved value, and inval
 
   palace.entries.set(
     settingsEntryId,
-    settingsEntry({ lookup: "nonsense", deck: "" }),
+    settingsEntry({ uses: "nonsense", deck: "" }),
   );
   await call("/api/sync", {});
   settings = (await call("/api/settings")).settings;
-  assert.deepEqual(settings.lookup, { value: "google", locked: false });
+  assert.equal(settings.uses.locked, false);
   assert.deepEqual(settings.deck, { value: "Saved deck", locked: false });
 });
 

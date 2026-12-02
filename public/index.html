@@ -141,11 +141,28 @@
           <label for="tutor">Model for cards and notes</label
           ><select id="tutor" name="tutor"></select>
           <p class="hint" id="tutor-hint"></p>
-          <label for="lookup">Subtitle lookups</label
-          ><select id="lookup" name="lookup">
-            <option value="google">Google Translate</option>
-            <option value="tutor">The model</option></select
-          ><p class="hint" id="lookup-hint"></p>
+          <label>Use the model for</label>
+          <label class="check" for="uses-context"
+            ><input id="uses-context" name="uses-context" type="checkbox" checked />
+            Explain subtitles in context</label
+          >
+          <p class="hint">Subtitle lookups can ask the model for the scene meaning. Google answers first.</p>
+          <label class="check" for="uses-notes"
+            ><input id="uses-notes" name="uses-notes" type="checkbox" checked />
+            Understand rough notes</label
+          >
+          <p class="hint">Lines Google cannot translate, and English intentions, go to the model.</p>
+          <label class="check" for="uses-check"
+            ><input id="uses-check" name="uses-check" type="checkbox" checked />
+            Check Google meanings</label
+          >
+          <p class="hint">The model checks a Google meaning before its card is sent to Anki.</p>
+          <label class="check" for="uses-cards"
+            ><input id="uses-cards" name="uses-cards" type="checkbox" checked />
+            Write the cards</label
+          >
+          <p class="hint">The model writes usage, a recall prompt and variants.</p>
+          <p class="hint" id="uses-hint"></p>
           <label for="translateKey"
             >Google API key <small>(optional)</small></label
           ><input

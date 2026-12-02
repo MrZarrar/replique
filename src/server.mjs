@@ -57,19 +57,34 @@ const connectionFields = {
   modelUrl: "PALACE_MODEL_URL",
   modelName: "PALACE_MODEL_NAME",
   tutor: "PALACE_TUTOR",
-  lookup: "PALACE_LOOKUP",
   translateKey: "PALACE_TRANSLATE_KEY",
 };
 const secretFields = new Set(["noctisToken", "ankiKey", "translateKey"]);
 // Settings Noctis may change remotely, and the values each one accepts.
-const remoteFields = ["tutor", "lookup", "deck"];
+const remoteFields = ["tutor", "deck"];
 const accepts = (name, value) =>
-  !!value &&
-  (name === "tutor"
-    ? isTutorChoice(value)
-    : name === "lookup"
-      ? ["google", "tutor"].includes(value)
-      : true);
+  !!value && (name === "tutor" ? isTutorChoice(value) : true);
+
+// What the model is used for. Google answers first; each switch lets the model add something.
+const USES = ["context", "notes", "check", "cards"];
+const allUses = () => Object.fromEntries(USES.map((name) => [name, true]));
+// An object of booleans (saved or from Noctis) or a comma list such as "context,check" or "none".
+// Null when the value says nothing usable. Missing names in an object count as on.
+function parseUses(value) {
+  if (typeof value === "string") {
+    const words = value.toLowerCase().split(/[\s,]+/u).filter(Boolean);
+    if (!words.length) return null;
+    if (words.includes("none") && words.length === 1)
+      return Object.fromEntries(USES.map((name) => [name, false]));
+    if (!words.some((word) => USES.includes(word))) return null;
+    return Object.fromEntries(USES.map((name) => [name, words.includes(name)]));
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (!USES.some((name) => typeof value[name] === "boolean")) return null;
+  return Object.fromEntries(
+    USES.map((name) => [name, value[name] !== false]),
+  );
+}
 
 export function connect(values) {
   for (const [name, label] of [
@@ -97,7 +112,7 @@ export function connect(values) {
         ? palaceClient(values.noctisUrl, values.noctisToken)
         : null,
     tutor,
-    lookup: values.lookup === "tutor" ? "tutor" : "google",
+    uses: values.uses ?? allUses(),
     translate: (text) => googleTranslate(text, { apiKey: values.translateKey }),
     deck: values.deck || undefined,
   };
@@ -128,12 +143,20 @@ export function createService({
     const local = clean(saved[name] ?? "", 4000);
     return { value: accepts(name, local) ? local : "", source: "local" };
   }
+  // Same precedence for the model uses: environment, then Noctis, then the saved value.
+  function pickUses(saved) {
+    const fromEnvironment = parseUses(env.PALACE_MODEL_USES);
+    if (fromEnvironment) return { value: fromEnvironment, source: "env" };
+    if (remote.uses) return { value: remote.uses, source: "noctis" };
+    const local = parseUses(saved.uses);
+    return { value: local ?? allUses(), source: "local", set: !!local };
+  }
   function effective(saved = store.settings()) {
     const values = Object.fromEntries(
       Object.keys(connectionFields).map((name) => [name, pick(name, saved).value]),
     );
     values.tutor ||= values.modelUrl && values.modelName ? "local" : "off";
-    values.lookup ||= "google";
+    values.uses = pickUses(saved).value;
     return values;
   }
   // Clients passed in directly (tests and fixtures) take precedence over settings.
@@ -146,15 +169,16 @@ export function createService({
       deck: deckOverride,
     }).filter(([, value]) => value !== undefined),
   );
-  let { anki, palace, tutor, lookup, translate, deck } = {
+  let { anki, palace, tutor, uses, translate, deck } = {
     ...connect(effective()),
     ...overrides,
   };
   function describeSettings() {
     const saved = store.settings(),
       shown = effective(saved);
-    return Object.fromEntries(
-      Object.keys(connectionFields).map((name) => {
+    const picked = pickUses(saved);
+    return Object.fromEntries([
+      ...Object.keys(connectionFields).map((name) => {
         const { value: picked, source } = pick(name, saved);
         const locked = source !== "local";
         const value = locked || secretFields.has(name) ? picked : shown[name];
@@ -165,7 +189,15 @@ export function createService({
             : { value, locked, ...(locked && { source }) },
         ];
       }),
-    );
+      [
+        "uses",
+        {
+          value: picked.value,
+          locked: picked.source !== "local",
+          ...(picked.source !== "local" && { source: picked.source }),
+        },
+      ],
+    ]);
   }
   async function updateSettings(body) {
     const saved = { ...store.settings() };
@@ -183,9 +215,12 @@ export function createService({
         else delete saved[name];
       }
     }
+    // A legacy "lookup" value is ignored: Google always answers first now.
+    const wanted = parseUses(body.uses);
+    if (wanted && pickUses(saved).source === "local") saved.uses = wanted;
     const next = { ...connect(effective(saved)), ...overrides };
     store.saveSettings(saved);
-    ({ anki, palace, tutor, lookup, translate, deck } = next);
+    ({ anki, palace, tutor, uses, translate, deck } = next);
     for (const entry of store.list())
       for (const target of ["anki", "palace"])
         if (entry.sync[target].status === "failed")
@@ -221,53 +256,65 @@ export function createService({
     closed = false,
     dirty = false,
     lastImportError = "";
+  // Rough notes: your own "= meaning", then the catalogue, then Google for each remaining line.
+  // The model only sees what is still unresolved, plus lines that look like an English intention.
   async function capture(text, source = { title: "Phrase notes" }) {
     if (typeof text !== "string" || !text.trim())
       throw new InputError("Paste one or more phrases.");
-    let { items, issues } = parseDump(text);
+    let { items, issues, intentions } = parseDump(text);
+    const unresolved = () => items.filter((item) => !item.meaning);
+    const googled = async (item) => {
+      const { meaning } = await translate(item.french);
+      if (meaning && key(meaning) !== key(item.french)) {
+        item.meaning = meaning;
+        item.meaningFrom = "google";
+        item.prompt = 'How would you say "' + meaning + '" in French?';
+      }
+    };
+    await Promise.allSettled(unresolved().slice(0, 30).map(googled));
     let tutorFailed = false;
-    if (
-      tutor &&
-      (issues.length || !items.length || items.some((x) => !x.meaning))
-    ) {
+    if (tutor && uses.notes && (unresolved().length || intentions.length)) {
       try {
         const generated = await tutor(
           'Extract each intended expression from the notes, translating English-only intentions into natural conversational French. Return {"items":[...]}.',
-          { notes: text },
+          {
+            notes: [
+              ...unresolved().map((item) => item.french),
+              ...intentions.map((x) => x.text),
+            ].join("\n"),
+          },
         );
-        const resolved = items.filter((item) => item.meaning);
-        const resolvedKeys = new Set(resolved.map((item) => key(item.french)));
-        const additions = generated.filter(
-          (item) => !resolvedKeys.has(key(item.french)),
-        );
-        if (additions.length) {
-          const addedKeys = new Set(additions.map((item) => key(item.french)));
-          items = [
-            ...resolved,
-            ...additions,
-            ...items.filter(
-              (item) => !item.meaning && !addedKeys.has(key(item.french)),
-            ),
-          ];
-          if (!resolved.length && !items.some((item) => !item.meaning))
-            issues = [];
+        const waiting = new Map(unresolved().map((x) => [key(x.french), x]));
+        const taken = new Set(items.map((x) => key(x.french)));
+        const added = [];
+        for (const g of generated) {
+          const item = waiting.get(key(g.french));
+          if (item)
+            Object.assign(item, {
+              meaning: g.meaning,
+              context: item.context || g.context,
+              prompt: g.prompt || item.prompt,
+              variants: [
+                ...new Map(
+                  [...item.variants, ...(g.variants ?? [])].map((v) => [key(v), v]),
+                ).values(),
+              ],
+              meaningFrom: "model",
+            });
+          else if (!taken.has(key(g.french)))
+            added.push({ ...g, meaningFrom: "model" });
+        }
+        items = [...items, ...added];
+        // The model took the English lines. Keep their issues only when it gave nothing back.
+        if (generated.length) {
+          const handled = new Set(intentions.map((x) => x.issue));
+          issues = issues.filter((issue) => !handled.has(issue));
         }
       } catch {
         tutorFailed = true;
       }
     }
-    // Lines still without a meaning (no tutor, or it failed) go to Google Translate.
-    const missing = items.filter((item) => !item.meaning).slice(0, 30);
-    await Promise.allSettled(
-      missing.map(async (item) => {
-        const { meaning } = await translate(item.french);
-        if (meaning && key(meaning) !== key(item.french)) {
-          item.meaning = meaning;
-          item.prompt = 'How would you say "' + meaning + '" in French?';
-        }
-      }),
-    );
-    if (tutorFailed && items.some((item) => !item.meaning))
+    if (tutorFailed && unresolved().length)
       issues.push(
         "The model is unavailable. Add an English meaning to unresolved lines.",
       );
@@ -308,37 +355,59 @@ export function createService({
       const value = clean(data?.[name] ?? "", 200);
       if (accepts(name, value)) next[name] = value;
     }
-    const view = () => JSON.stringify(remoteFields.map((n) => effective()[n]));
+    const wanted = parseUses(data?.uses);
+    if (wanted && typeof data.uses === "object") next.uses = wanted;
+    const view = () =>
+      JSON.stringify([...remoteFields.map((n) => effective()[n]), effective().uses]);
     const before = view();
     remote = next;
     if (view() !== before)
-      ({ anki, palace, tutor, lookup, translate, deck } = {
+      ({ anki, palace, tutor, uses, translate, deck } = {
         ...connect(effective()),
         ...overrides,
         palace,
       });
   }
-  // Ask the model to fill context, recall prompt and variants for entries it has not seen.
+  // A Google-made meaning waits for the model's check before it becomes an Anki card. After three
+  // failed checks it goes out anyway, so an unreachable model cannot hold cards for ever.
+  const awaitingCheck = (e) =>
+    !!tutor && uses.check && e.meaningFrom === "google" && (e.checks ?? 0) < 3;
+  // The model checks Google's meaning and writes usage, recall prompt and variants, as switched on.
   async function enrichEntries() {
+    if (!tutor || !(uses.check || uses.cards)) return;
     const choice = effective().tutor;
     let failures = 0;
-    for (const entry of store
+    const todo = store
       .list()
-      .filter((e) => !e.enrichedWith)
-      .slice(0, 10)) {
+      .filter((e) => awaitingCheck(e) || (uses.cards && !e.enrichedWith))
+      .slice(0, 10);
+    for (const entry of todo) {
       if (closed || failures >= 3) break;
+      const check = awaitingCheck(entry);
+      const cards = uses.cards && !entry.enrichedWith;
       try {
         const [item] = await tutor(
-          "Keep the given French and its meaning exactly. Write short usage context or register, a recall prompt that elicits the French without revealing it, and up to 6 variants with meanings. Return {\"items\":[one item]}.",
+          [
+            check
+              ? "The English meaning below came from machine translation and may be wrong or too literal. Give the natural English meaning of the French in context. Keep the French exactly."
+              : "Keep the given French and its meaning exactly.",
+            cards
+              ? 'Write short usage context or register, a recall prompt that elicits the French without revealing it, and up to 6 variants with meanings. Return {"items":[one item]}.'
+              : 'Return {"items":[one item]} with the French and its meaning.',
+          ].join(" "),
           {
             french: entry.french,
             meaning: entry.meaning,
             examples: entry.examples.slice(0, 3).map((e) => e.line),
           },
         );
-        if (item) store.enrich(entry.id, item, choice);
+        if (!item) throw new Error("The model returned nothing.");
+        const checked = !check || store.checkMeaning(entry.id, item.meaning);
+        if (cards) store.enrich(entry.id, item, choice);
+        if (!checked) throw new Error("The corrected meaning is already saved.");
       } catch {
         failures++;
+        if (check) store.failCheck(entry.id);
       }
     }
   }
@@ -352,7 +421,7 @@ export function createService({
     try {
       await publishStatus(palace, {
         tutor: choices.tutor,
-        lookup: choices.lookup,
+        uses: choices.uses,
         deck: deck || "Réplique",
         anki: await check(anki, (rpc) => rpc("version", {})),
         entries: entries.length,
@@ -404,8 +473,13 @@ export function createService({
       } catch (e) {
         lastImportError = e.message;
       }
-    if (tutor) await enrichEntries();
-    if (anki && store.list().some((e) => e.sync.anki.status !== "synced"))
+    await enrichEntries();
+    if (
+      anki &&
+      store
+        .list()
+        .some((e) => e.sync.anki.status !== "synced" && !awaitingCheck(e))
+    )
       await ensureAnki();
     let ankiAdded = 0;
     for (const entry of store.list()) {
@@ -414,6 +488,7 @@ export function createService({
         ["anki", anki, syncAnki],
       ]) {
         if (!client || entry.sync[target].status === "synced") continue;
+        if (target === "anki" && awaitingCheck(entry)) continue;
         try {
           const ref = await send(entry, client, deck);
           store.mark(entry, target, "synced", "", String(ref));
@@ -449,38 +524,55 @@ export function createService({
         lastImportError = "Synchronisation interrupted.";
       });
   }
-  async function explain(text, line) {
+  const contextTask =
+    'Explain the selected French as used in this scene. Preserve the selected wording. Return {"items":[one item]}.';
+  // Google answers fast. The model is asked only when Google adds nothing and "context" is on,
+  // or when the learner presses Explain in context (`scene` is set then).
+  async function explain(text, line, scene = null) {
     if (!clean(text)) throw new InputError("Select an expression to look up.");
     let result = explainFrench(text, line);
+    let meaningFrom = result.meaning ? "catalogue" : "";
     const previous = store.matching(text);
-    let lineMeaning = "",
-      alternatives = [];
-    if (lookup === "tutor" && tutor) {
-      try {
-        const [value] = await tutor(
-          'Explain the selected French in this subtitle. Preserve the selected wording. Return {"items":[one item]}.',
-          { selected: text, subtitle: line },
-        );
-        if (value) result = { ...result, ...value, french: clean(text) };
-      } catch {
-        /* The dictionary and previous captures remain available. */
-      }
-    } else if (lookup === "google") {
-      const whole = clean(line) && key(line) !== key(text);
-      const [picked, full] = await Promise.all([
-        translate(text).catch(() => null),
-        whole ? translate(line).catch(() => null) : null,
-      ]);
-      if (!result.meaning && picked?.meaning) result.meaning = picked.meaning;
-      alternatives = picked?.alternatives ?? [];
-      lineMeaning = full?.meaning ?? "";
+    const whole = clean(line) && key(line) !== key(text);
+    const ask = () =>
+      tutor(contextTask, {
+        selected: text,
+        subtitle: line,
+        before: scene?.before ?? "",
+        after: scene?.after ?? "",
+        title: scene?.title ?? "",
+      });
+    const [picked, full, asked] = await Promise.all([
+      translate(text).catch(() => null),
+      whole ? translate(line).catch(() => null) : null,
+      scene ? ask().catch(() => null) : null,
+    ]);
+    if (scene && !asked?.[0])
+      throw apiError(502, "The model could not explain this line. Try again.");
+    // A Google answer equal to the selection is an echo, not a meaning.
+    const google =
+      picked?.meaning && key(picked.meaning) !== key(text) ? picked.meaning : "";
+    if (!result.meaning && google) {
+      result.meaning = google;
+      meaningFrom = "google";
     }
+    const alternatives = picked?.alternatives ?? [],
+      lineMeaning = full?.meaning ?? "";
     if (!result.meaning && previous.length === 1) {
       const { meaning, context, prompt, variants } = previous[0];
       result = { ...result, meaning, context, prompt, variants };
+      meaningFrom = previous[0].meaningFrom ?? "you";
+    }
+    let value = asked?.[0];
+    if (!scene && !result.meaning && tutor && uses.context)
+      value = (await ask().catch(() => null))?.[0];
+    if (value) {
+      result = { ...result, ...value, french: clean(text) };
+      meaningFrom = "model";
     }
     return {
       ...result,
+      meaningFrom,
       lineMeaning,
       alternatives,
       known: previous.some((e) => key(e.meaning) === key(result.meaning)),
@@ -556,9 +648,12 @@ export function createService({
         throw apiError(401, "Pair this client in the local app.");
       if (
         paired &&
-        !["GET /api/health", "POST /api/explain", "POST /api/entries"].includes(
-          req.method + " " + path,
-        )
+        ![
+          "GET /api/health",
+          "POST /api/explain",
+          "POST /api/explain/context",
+          "POST /api/entries",
+        ].includes(req.method + " " + path)
       )
         throw apiError(
           403,
@@ -594,6 +689,16 @@ export function createService({
               throw apiError(404, "This expression could not be found.");
             input = { ...existing, source: body.source };
           }
+          // Only a meaning that really came from a lookup may say so; anything else is yours.
+          if (!body.existingId)
+            input = {
+              ...body,
+              meaningFrom: ["catalogue", "google", "model"].includes(
+                body.meaningFrom,
+              )
+                ? body.meaningFrom
+                : "you",
+            };
           const entry = store.save(input);
           schedule();
           return json(200, { entry });
@@ -612,6 +717,20 @@ export function createService({
         }
         if (path === "/api/explain")
           return json(200, await explain(clean(body.text), clean(body.line)));
+        if (path === "/api/explain/context") {
+          if (!tutor)
+            throw apiError(403, "Choose a model in Connections to explain in context.");
+          if (!uses.context)
+            throw apiError(403, "Explaining in context is switched off in Connections.");
+          return json(
+            200,
+            await explain(clean(body.text), clean(body.line), {
+              before: clean(body.before, 500),
+              after: clean(body.after, 500),
+              title: clean(body.title, 500),
+            }),
+          );
+        }
         if (path === "/api/sync") {
           await sync();
           return json(200, {

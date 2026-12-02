@@ -1,7 +1,9 @@
 import {
   suggestedPhrase,
   selectedScope,
-  readAsb,
+  asbSubtitles,
+  timedCue,
+  cueContext,
   connectAsb,
   inspectVideo,
   replayVideo,
@@ -50,12 +52,16 @@ async function current() {
   const video = frame.result;
   let cue = video.line ? { line: video.line, at: video.at } : null;
   let warning = "";
+  let around = { before: video.before, after: video.after };
   if (settings.asb) {
     const connection = connectAsb(settings.asb);
     try {
-      cue =
-        (await readAsb(connection.rpc, video.seconds, settings.track ?? 0)) ||
-        cue;
+      const subtitles = await asbSubtitles(connection.rpc, settings.track ?? 0);
+      const timed = timedCue(subtitles, video.seconds);
+      if (timed) {
+        cue = timed;
+        around = cueContext(subtitles, video.seconds);
+      }
     } catch (e) {
       warning = e.message;
     } finally {
@@ -73,6 +79,7 @@ async function current() {
   capture = {
     ...video,
     ...cue,
+    ...around,
     tabId: tab.id,
     frameId: frame.frameId,
     title: tab.title || "Video",
@@ -93,14 +100,23 @@ async function current() {
   );
 }
 
-async function explain() {
+async function explain(route = "explain") {
   const text = el("expression").value.trim();
   selectedScope(text, capture.line);
   const version = ++revision;
   explanation = null;
   el("detail").hidden = true;
   status("Looking up this expression…");
-  const data = await palace("explain", { text, line: capture.line });
+  const scene = {
+    before: (capture.before || "").slice(0, 500),
+    after: (capture.after || "").slice(0, 500),
+    title: (capture.title || "").slice(0, 500),
+  };
+  const data = await palace(route, {
+    text,
+    line: capture.line,
+    ...(route === "explain/context" && scene),
+  });
   if (version !== revision) return;
   explanation = { ...data, selected: text };
   const phrase = suggestedPhrase(data.matchedExpression, text, capture.line);
@@ -155,6 +171,8 @@ async function save() {
     context: el("context").value.trim(),
     prompt: explanation.prompt || "",
     variants: explanation.variants || [],
+    // The meaning keeps its origin only when you left it as looked up.
+    meaningFrom: meaning === explanation.meaning ? explanation.meaningFrom : "you",
     source: { line, title, url, at },
   });
   status("Saved to Palace.");
@@ -204,7 +222,8 @@ action("overlay", async () => {
   window.close();
 });
 action("capture", current);
-action("explain", explain);
+action("explain", () => explain());
+action("context", () => explain("explain/context"));
 action("suggestion", async () => {
   const phrase = suggestedPhrase(
     explanation?.matchedExpression,

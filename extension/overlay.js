@@ -3,7 +3,7 @@
     globalThis.palaceFrenchClose();
     return;
   }
-  const { inspectVideo, timedCue, suggestedPhrase, selectedScope } =
+  const { inspectVideo, timedCue, cueContext, suggestedPhrase, selectedScope } =
     await import(chrome.runtime.getURL("capture.mjs"));
   const initial = inspectVideo("fr");
   if (!initial) return;
@@ -21,7 +21,7 @@
     <section id="detail" hidden><strong id="term" lang="fr"></strong> <button id="suggestion" hidden></button><label>Meaning<input id="meaning"></label>
     <label>Usage<textarea id="usage" rows="2"></textarea></label><div id="variants"></div>
     <details id="hint"><summary>Recall hint</summary><span id="prompt"></span></details>
-    <div id="previous" hidden><label>Previous encounter<select id="encounter"></select></label><button id="example">Add example</button></div><button id="save">Send to Palace</button> <button id="resume">Back to video</button></section>
+    <div id="previous" hidden><label>Previous encounter<select id="encounter"></select></label><button id="example">Add example</button></div><button id="context">Explain in context</button> <button id="save">Send to Palace</button> <button id="resume">Back to video</button></section>
     <small id="status" role="status"></small></main>`;
   const el = (id) => root.getElementById(id);
   let bank = [],
@@ -31,6 +31,8 @@
     request = 0,
     last = "",
     closed = false;
+  // Distinct caption lines seen while study mode is on: the "before" line for visible captions.
+  const seen = [];
   let trackNotice = "";
   const status = (text) => {
     el("status").textContent = text;
@@ -63,11 +65,21 @@
       Math.max(8, innerHeight - box.bottom + Math.min(50, box.height / 8)) +
       "px";
     if (locked) return;
-    const cue =
-      timedCue(bank, snap.seconds) ||
-      (snap.line && { line: snap.line, at: snap.at });
+    const timed = timedCue(bank, snap.seconds);
+    const cue = timed
+      ? { ...timed, ...cueContext(bank, snap.seconds) }
+      : snap.line && {
+          line: snap.line,
+          at: snap.at,
+          before: snap.before,
+          after: snap.after,
+        };
     captured = cue && { ...cue, video };
     const line = captured?.line || "";
+    if (line && seen.at(-1) !== line) {
+      seen.push(line);
+      if (seen.length > 5) seen.shift();
+    }
     el("full").disabled = el("replay").disabled = !line;
     if (last === line) return;
     last = line;
@@ -87,7 +99,7 @@
         : trackNotice || "Waiting for a French subtitle.",
     );
   }
-  async function study(text) {
+  async function study(text, route = "explain") {
     if (!captured) return;
     selectedScope(text, captured.line);
     const revision = ++request;
@@ -105,7 +117,16 @@
     el("previous").hidden = true;
     el("save").disabled = true;
     status("Looking up this expression…");
-    const data = await call("explain", { text, line: captured.line });
+    const scene = {
+      before: (captured.before || seen.at(-2) || "").slice(0, 500),
+      after: (captured.after || "").slice(0, 500),
+      title: document.title.slice(0, 500),
+    };
+    const data = await call(route, {
+      text,
+      line: captured.line,
+      ...(route === "explain-context" && scene),
+    });
     if (revision !== request || closed) return;
     detail = { ...data, french: text };
     const phrase = suggestedPhrase(data.matchedExpression, text, captured.line);
@@ -164,6 +185,9 @@
     if (phrase) return study(phrase);
   });
   trusted("full", "click", () => study(captured.line));
+  trusted("context", "click", () => {
+    if (detail) return study(detail.french, "explain-context");
+  });
   trusted("replay", "click", () => {
     captured.video.currentTime = captured.at;
     return captured.video.play();
@@ -179,6 +203,10 @@
         context: el("usage").value.trim(),
         variants: detail.variants || [],
         prompt: detail.prompt || "",
+        meaningFrom:
+          el("meaning").value.trim() === detail.meaning
+            ? detail.meaningFrom
+            : "you",
         scope: selectedScope(detail.french, captured.line),
         source: { line: captured.line, at: captured.at },
       });

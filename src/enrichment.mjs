@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { clean } from "./store.mjs";
@@ -141,9 +141,9 @@ function killTree(child) {
   else child.kill("SIGKILL");
 }
 // Default runner: file + args array, prompt on stdin only, no shell.
-export function runCli(file, args, { input, cwd, timeoutMs }) {
+export function runCli(file, args, { input, cwd, timeoutMs, env: extra }) {
   return new Promise((resolve, reject) => {
-    const env = { ...process.env };
+    const env = { ...process.env, ...extra };
     for (const name of ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"])
       delete env[name];
     const child = spawn(file, args, { cwd, env, shell: false, windowsHide: true });
@@ -169,6 +169,36 @@ export function runCli(file, args, { input, cwd, timeoutMs }) {
   });
 }
 
+// Codex reads the owner's personal instructions (AGENTS.md) and config from CODEX_HOME, and
+// --ignore-user-config only covers config.toml. So each call gets a fresh CODEX_HOME that holds
+// nothing but the ChatGPT sign-in, and the copy is deleted afterwards. Codex rotates its token in
+// place, so a refreshed copy is written back when the original has not changed meanwhile.
+async function withCodexHome(fn) {
+  const source = join(
+    process.env.CODEX_HOME || join(homedir(), ".codex"),
+    "auth.json",
+  );
+  const auth = await readFile(source).catch(() => null);
+  const home = await mkdtemp(join(tmpdir(), "replique-codex-home-"));
+  const copy = join(home, "auth.json");
+  try {
+    await chmod(home, 0o700).catch(() => {});
+    if (auth) await writeFile(copy, auth, { mode: 0o600 });
+    return await fn(home);
+  } finally {
+    if (auth) {
+      const after = await readFile(copy).catch(() => null);
+      const now = await readFile(source).catch(() => null);
+      if (after && now?.equals(auth) && !after.equals(auth))
+        try {
+          JSON.parse(after);
+          await writeFile(source, after);
+        } catch {}
+    }
+    await rm(home, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 export function cliTutor(kind, model, { run = runCli, find } = {}) {
   const locate = find ?? (kind === "codex" ? findCodex : findClaude);
   return async function ask(task, input) {
@@ -185,10 +215,23 @@ export function cliTutor(kind, model, { run = runCli, find } = {}) {
       if (kind === "codex") {
         const out = join(cwd, "answer.txt");
         // A plain text answer runs no commands, so the read-only sandbox is never started.
-        const result = await run(
-          file,
-          ["exec", "--model", model, "--skip-git-repo-check", "-s", "read-only", "-o", out, "-"],
-          { input: prompt, cwd, timeoutMs: 120000 },
+        const result = await withCodexHome((home) =>
+          run(
+            file,
+            [
+              "exec",
+              "--model",
+              model,
+              "--skip-git-repo-check",
+              "--ignore-user-config",
+              "-s",
+              "read-only",
+              "-o",
+              out,
+              "-",
+            ],
+            { input: prompt, cwd, timeoutMs: 120000, env: { CODEX_HOME: home } },
+          ),
         );
         if (result.code) throw new Error("Codex failed: " + clean(result.stderr, 200));
         text = await readFile(out, "utf8");

@@ -10,6 +10,19 @@ export function timedCue(subtitles, seconds) {
   };
 }
 
+// The cue before and after the active one, for "Explain in context". Each is bounded to 500 characters.
+export function cueContext(subtitles, seconds) {
+  const ms = seconds * 1000;
+  const cues = subtitles
+    .filter((s) => s.text?.trim())
+    .sort((a, b) => a.start - b.start);
+  const at = cues.findIndex((s) => s.start <= ms && ms < s.end);
+  const text = (s) => s?.text.trim().slice(0, 500) ?? "";
+  return at < 0
+    ? { before: "", after: "" }
+    : { before: text(cues[at - 1]), after: text(cues[at + 1]) };
+}
+
 export function suggestedPhrase(match, text, line) {
   const phrase = match?.french;
   return typeof phrase === "string" &&
@@ -111,6 +124,12 @@ export function inspectVideo(trackLanguage) {
     .filter(Boolean);
   let line = pieces.join(" ").trim();
   let at = cues.length ? Math.min(...cues.map((c) => c.startTime)) : seconds;
+  // Neighbouring cues of a native text track. Visible captions have none; the overlay keeps its own buffer.
+  const all = [...(track?.cues || [])];
+  const textOf = (c) =>
+    (c?.getCueAsHTML?.().textContent || c?.text || "").trim().slice(0, 500);
+  const before = cues.length ? textOf(all[all.indexOf(cues[0]) - 1]) : "";
+  const after = cues.length ? textOf(all[all.indexOf(cues.at(-1)) + 1]) : "";
   if (!line) {
     const selectors = [
       ".ytp-caption-segment",
@@ -135,6 +154,8 @@ export function inspectVideo(trackLanguage) {
     seconds,
     line,
     at,
+    before: line ? before : "",
+    after: line ? after : "",
     selection,
     sourceId: video.currentSrc,
     frameUrl: location.href,

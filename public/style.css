@@ -339,6 +339,17 @@ fieldset .hint {
   font-size: 13px;
   color: var(--muted);
 }
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+label.check input {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+}
 fieldset .hint:empty {
   display: none;
 }
