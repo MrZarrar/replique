@@ -35,13 +35,14 @@ test("repeat encounters preserve identity, source and learning history", () => {
   db.close();
 });
 
-test("Anki makes two templates and updates the same note on a later encounter", async () => {
+test("Anki makes three templates and updates the same note on a later encounter", async () => {
   const calls = [];
   let existing = false;
   const rpc = async (action, params) => {
     calls.push({ action, params });
     if (action === "modelNames") return [];
-    if (action === "findNotes") return existing ? [71] : [];
+    if (action === "findNotes")
+      return existing && params.query.includes("Réplique v2") ? [71] : [];
     if (action === "addNote") {
       existing = true;
       return 71;
@@ -60,11 +61,11 @@ test("Anki makes two templates and updates the same note on a later encounter", 
   assert.equal(String(await syncAnki(e, rpc)), "71");
   assert.equal(
     calls.find((x) => x.action === "createModel").params.cardTemplates.length,
-    2,
+    3,
   );
   assert.equal(
     calls.find((x) => x.action === "addNote").params.note.deckName,
-    "Réplique",
+    "Réplique::4 Mined::Chats",
   );
   await syncAnki(e, rpc);
   assert.equal(calls.filter((x) => x.action === "addNote").length, 1);

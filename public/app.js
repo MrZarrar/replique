@@ -195,6 +195,15 @@ function render() {
 }
 async function loadEntries() {
   collection = (await api("entries")).entries;
+  const chosen = el("cat").value;
+  const defaults = ["4 Mined::Chats", "4 Mined::Subtitles"];
+  el("cat").replaceChildren(
+    ...[
+      "",
+      ...new Set([...defaults, ...collection.map((e) => e.category).filter(Boolean)]),
+    ].map((value) => new Option(value || "Default (4 Mined::Chats)", value)),
+  );
+  el("cat").value = chosen;
   render();
   renderReview();
 }
@@ -273,6 +282,7 @@ bind("single", "submit", async () => {
     context: "",
     variants: [],
     scope: "expression",
+    category: el("cat").value,
     source: { title: el("source").value.trim(), line: el("line").value.trim() },
   });
   const remaining = saved.issues.filter(

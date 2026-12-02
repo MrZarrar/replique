@@ -17,6 +17,7 @@ import {
 } from "./integrations.mjs";
 import { makeTutor, isTutorChoice, TUTOR_CHOICES } from "./enrichment.mjs";
 import { translate as googleTranslate } from "./translate.mjs";
+import { speak as googleSpeak } from "./speech.mjs";
 import { explainFrench, parseDump } from "./french.mjs";
 
 const assets = new Map([
@@ -125,6 +126,7 @@ export function createService({
   tutor: tutorOverride,
   translate: translateOverride,
   deck: deckOverride,
+  speak: speakOverride,
   env = {},
   launchAnki,
 } = {}) {
@@ -132,6 +134,8 @@ export function createService({
   if (dbPath !== ":memory:") mkdirSync(dirname(dbPath), { recursive: true });
   const store = openCollection(dbPath),
     pairingToken = store.token();
+  // Card audio comes from Google's free TTS. An injected Anki stands in for a test, so it gets no audio.
+  const speak = speakOverride !== undefined ? speakOverride : ankiOverride ? null : googleSpeak;
   const fromEnv = (name) => clean(env[connectionFields[name]] ?? "", 4000);
   // Settings Noctis last published. Environment wins over Noctis, Noctis wins over the saved value.
   let remote = {};
@@ -392,7 +396,7 @@ export function createService({
               ? "The English meaning below came from machine translation and may be wrong or too literal. Give the natural English meaning of the French in context. Keep the French exactly."
               : "Keep the given French and its meaning exactly.",
             cards
-              ? 'Write short usage context or register, a recall prompt that elicits the French without revealing it, and up to 6 variants with meanings. Return {"items":[one item]}.'
+              ? 'Write a scenario card for it. prompt: the English scenario, one or two sentences in the second person, a concrete situation that names who you are talking to and the feeling or intent, never containing or translating the French words (for example "Your cousin texts that she passed her driving test. You are genuinely thrilled for her."). scenarioFr: the same situation in simple everyday French at A2 level, also without the target phrase. context: notes on register, when native speakers use it, and one pronunciation tip where the spelling misleads (silent letters, liaison). example: one natural French sentence using it. variants: up to 6 related French expressions with meanings. Return {"items":[one item]}.'
               : 'Return {"items":[one item]} with the French and its meaning.',
           ].join(" "),
           {
@@ -490,7 +494,7 @@ export function createService({
         if (!client || entry.sync[target].status === "synced") continue;
         if (target === "anki" && awaitingCheck(entry)) continue;
         try {
-          const ref = await send(entry, client, deck);
+          const ref = await send(entry, client, deck, speak);
           store.mark(entry, target, "synced", "", String(ref));
           if (target === "anki") ankiAdded++;
         } catch (error) {
@@ -690,15 +694,30 @@ export function createService({
             input = { ...existing, source: body.source };
           }
           // Only a meaning that really came from a lookup may say so; anything else is yours.
-          if (!body.existingId)
+          // The extension is paired: its captures are subtitles and it cannot write card fields.
+          // Only the local session may send a category, scenario, notes, example or read-aloud flag.
+          if (!body.existingId) {
+            const { scenario, notes, ...rest } = body;
             input = {
-              ...body,
+              ...rest,
               meaningFrom: ["catalogue", "google", "model"].includes(
                 body.meaningFrom,
               )
                 ? body.meaningFrom
                 : "you",
+              ...(paired
+                ? {
+                    category: "4 Mined::Subtitles",
+                    scenarioFr: "",
+                    example: "",
+                    readAloud: false,
+                  }
+                : {
+                    prompt: scenario ?? body.prompt,
+                    context: notes ?? body.context,
+                  }),
             };
+          }
           const entry = store.save(input);
           schedule();
           return json(200, { entry });

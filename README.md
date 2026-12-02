@@ -1,6 +1,6 @@
 ﻿# Réplique
 
-Collect the French you encounter in conversations and films. Paste a rough phrase list or click a subtitle while watching. Réplique keeps the original line and its source, explains the expression, and sends it to a French collection in Noctis Thought Palace. Its Anki integration makes two cards from each expression: understand it in French and recall it from an English prompt.
+Collect the French you encounter in conversations and films. Paste a rough phrase list or click a subtitle while watching. Réplique keeps the original line and its source, explains the expression, and sends it to a French collection in Noctis Thought Palace. Its Anki integration makes scenario cards with audio: hear the French and say what it means, say it from a situation, and read it aloud.
 
 ## Try it locally
 
@@ -36,7 +36,7 @@ The environment variables below do the same job and take precedence over saved v
 | Integration | Environment variables | What it does |
 | --- | --- | --- |
 | Thought Palace | `PALACE_NOCTIS_URL`, `PALACE_NOCTIS_TOKEN` | Imports phrase dumps and publishes a **French** book with linked expression quotes. The configured core needs Palace write access. |
-| Anki Desktop | `PALACE_ANKI_URL` (normally `http://127.0.0.1:8765`), optional `PALACE_ANKI_KEY`, `PALACE_ANKI_DECK` (default `Réplique`) | Uses the running profile's AnkiConnect v6 endpoint. Notes made in an earlier deck stay there and keep updating. A note has separate comprehension and production cards. Later examples update the note in place. |
+| Anki Desktop | `PALACE_ANKI_URL` (normally `http://127.0.0.1:8765`), optional `PALACE_ANKI_KEY`, `PALACE_ANKI_DECK` (default `Réplique`) | Uses the running profile's AnkiConnect v6 endpoint. New notes use the **Réplique v2** note type and go into a subdeck of the deck (see [Anki cards](#anki-cards)). Notes made earlier on Palace French v1 stay where they are and keep updating. Later examples update the note in place. |
 | Model | `PALACE_TUTOR` (`off`, `local`, `codex:gpt-6-luna`, `codex:gpt-6.1-terra`, `codex:gpt-6.1-sol` or `claude:claude-sonnet-5-5`), `PALACE_MODEL_USES` (a comma list of `context`, `notes`, `check`, `cards`, or `none`; default all four) | Adds context, checks meanings and builds the Anki cards. Defaults to `local` when a local model is set, otherwise `off`. See [Choosing the model](#choosing-the-model). |
 | Local model | `PALACE_MODEL_URL` (for example `http://127.0.0.1:1234/v1`), `PALACE_MODEL_NAME` | A loaded LM Studio chat model that supports JSON responses. Used when the model choice is `local`. |
 | Google Translate | Optional `PALACE_TRANSLATE_KEY` | A Cloud Translation API key. Without one, lookups use Google's free web endpoint, which is unofficial and can be rate limited. |
@@ -53,7 +53,17 @@ Google Translate answers first, because it is fast. The model is used only where
 | Explain subtitles in context | A subtitle lookup asks the model by itself when Google returns the text unchanged or nothing and nothing else knows the expression. The study view also gets an **Explain in context** button that sends the neighbouring subtitle lines and the page title. |
 | Understand rough notes | Lines Google cannot translate, and lines that look like an English intention, go to the model in one call. The rest of the dump never reaches it. |
 | Check Google meanings | The model checks a meaning that came from Google, and corrects it when it is wrong. That card waits for the check before it goes to Anki, or goes out after three failed checks. |
-| Write the cards | The model fills the usage context, a recall prompt and up to six variants, keeping your French and meaning. |
+| Write the cards | The model writes a scenario in English, the same scenario in simple French, notes on register and pronunciation, an example sentence and up to six variants, keeping your French and meaning. |
+
+### Anki cards
+
+Each new expression becomes one **Réplique v2** note with up to three cards. **Listen** always exists: it plays the audio and asks what it means and when you would say it. **Say it** exists when the note has a scenario and asks you to say the French out loud. **Read aloud** exists when the entry is marked for it. The note type is created on first sync and its templates and styling are refreshed afterwards.
+
+Every entry has a category such as `2 Everyday::Greetings` (up to three segments of letters, digits, spaces and hyphens, 60 characters at most). Its cards go to `<deck>::<category>`, and cards move when the category changes. Without a category, extension and subtitle captures go to `4 Mined::Subtitles` and everything else to `4 Mined::Chats`. The single-phrase form has an optional subdeck choice.
+
+Audio comes from Google Translate's free text-to-speech endpoint, which is unofficial. It is stored in Anki's media folder once per spelling of the French. If it fails the card still syncs and Anki's built-in text to speech plays instead.
+
+To import a hand-written pack, run the phrasebook and then `node scripts/import-pack.mjs pack.json`. The file is an array of `{ french, meaning, category, scenario, scenarioFr, notes, example, readAloud }`. Entries with a scenario, scenarioFr, notes and example are not rewritten by the model. Running it again does not duplicate entries.
 
 Meanings you typed, catalogue meanings and meanings you edited are never changed by the model. An expression you edit yourself is left alone.
 

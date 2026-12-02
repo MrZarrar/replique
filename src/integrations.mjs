@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { validCategory } from "./store.mjs";
+import { ensureV2Model, v2Model } from "./anki-v2.mjs";
 export const frenchBookId = "019afe8d-e000-7cc0-87c7-94e3a18ba77a";
 // Noctis writes the settings entry; Réplique writes the status entry. Both are archived and managed.
 export const settingsEntryId = "019afe8d-e000-7cc0-87c7-94e3a18ba77b";
@@ -38,18 +40,11 @@ const templates = [
     Back: '{{FrontSide}}<hr id="answer">{{French}}<p>{{Meaning}}</p>{{Examples}}',
   },
 ];
-export async function syncAnki(entry, rpc, deck = "Réplique") {
-  await rpc("createDeck", { deck });
-  if (!(await rpc("modelNames", {})).includes(model)) {
-    await rpc("createModel", {
-      modelName: model,
-      inOrderFields: fields,
-      cardTemplates: templates,
-      css: ".card {font-family: sans-serif; font-size: 22px; text-align: center;} small {opacity:.8;}",
-      isCloze: false,
-    });
-  }
-  const cmdFields = {
+export const defaultCategory = "4 Mined::Chats";
+const placeholder = (e) =>
+  !e.prompt || e.prompt === e.meaning || e.prompt.startsWith("How would you say");
+function v1Fields(entry) {
+  return {
     PalaceId: entry.id,
     French: escape(entry.french),
     Meaning: escape(entry.meaning),
@@ -61,25 +56,86 @@ export async function syncAnki(entry, rpc, deck = "Réplique") {
       .map((e) => escape(e.line) + "<br><small>" + escape(e.title) + "</small>")
       .join("<hr>"),
   };
-  const matches = await rpc("findNotes", {
+}
+// New notes use the Réplique v2 model. Notes already on Palace French v1 keep updating there.
+export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
+  const old = await rpc("findNotes", {
     query: 'note:"' + model + '" PalaceId:' + entry.id,
+  });
+  if (old.length > 1)
+    throw new Error(
+      "Multiple Anki notes match this phrase. Resolve the duplicate and retry.",
+    );
+  if (old.length) {
+    await rpc("createDeck", { deck });
+    await rpc("updateNoteFields", {
+      note: { id: old[0], fields: v1Fields(entry) },
+    });
+    return old[0];
+  }
+  const target = deck + "::" + (validCategory(entry.category) || defaultCategory);
+  await rpc("createDeck", { deck: target });
+  await ensureV2Model(rpc);
+  const matches = await rpc("findNotes", {
+    query: 'note:"' + v2Model + '" ReplId:' + entry.id,
   });
   if (matches.length > 1)
     throw new Error(
       "Multiple Anki notes match this phrase. Resolve the duplicate and retry.",
     );
+  // The file name carries a hash of the French, so audio is made once and again only after an edit.
+  const file =
+    "replique-" +
+    entry.id +
+    "-" +
+    createHash("sha256").update(entry.french).digest("hex").slice(0, 8) +
+    ".mp3";
+  const tag = "[sound:" + file + "]";
+  let Audio = "";
   if (matches.length) {
-    await rpc("updateNoteFields", {
-      note: { id: matches[0], fields: cmdFields },
-    });
-    return matches[0];
+    const [info] = (await rpc("notesInfo", { notes: [matches[0]] })) ?? [];
+    if (info?.fields?.Audio?.value === tag) Audio = tag;
+  }
+  // Audio is a bonus. Without it the card falls back to Anki's own text to speech.
+  if (!Audio && speak)
+    try {
+      await rpc("storeMediaFile", {
+        filename: file,
+        data: (await speak(entry.french)).toString("base64"),
+      });
+      Audio = tag;
+    } catch {}
+  const fields = {
+    ReplId: entry.id,
+    French: escape(entry.french),
+    Audio,
+    Meaning: escape(entry.meaning),
+    Scenario: placeholder(entry) ? "" : escape(entry.prompt),
+    ScenarioFr: escape(entry.scenarioFr),
+    Notes: escape(
+      [entry.context, ...(entry.variants ?? [])].filter(Boolean).join(" · "),
+    ),
+    Example: escape(entry.example),
+    Source: escape(
+      [...new Set(entry.examples.map((e) => e.title).filter(Boolean))].join(" · "),
+    ),
+    ReadAloud: entry.readAloud ? "1" : "",
+  };
+  if (matches.length) {
+    const id = matches[0];
+    await rpc("updateNoteFields", { note: { id, fields } });
+    const cards = (await rpc("findCards", { query: "nid:" + id })) ?? [];
+    const info = cards.length ? ((await rpc("cardsInfo", { cards })) ?? []) : [];
+    const moved = info.filter((c) => c.deckName !== target).map((c) => c.cardId);
+    if (moved.length) await rpc("changeDeck", { cards: moved, deck: target });
+    return id;
   }
   return await rpc("addNote", {
     note: {
-      deckName: deck,
-      modelName: model,
-      fields: cmdFields,
-      tags: ["palace_french"],
+      deckName: target,
+      modelName: v2Model,
+      fields,
+      tags: ["replique"],
       options: { allowDuplicate: false },
     },
   });

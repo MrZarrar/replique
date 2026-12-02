@@ -50,6 +50,16 @@ function sourceOf(source, french) {
   };
 }
 
+// A card category becomes an Anki subdeck: up to three "::" segments of letters, digits, spaces and hyphens.
+export function validCategory(value) {
+  const text = clean(value, 200);
+  const segments = text.split("::").map((x) => x.trim());
+  return text.length <= 60 &&
+    segments.length <= 3 &&
+    segments.every((x) => /^[\p{L}\p{N} -]+$/u.test(x))
+    ? segments.join("::")
+    : "";
+}
 // Where an entry's meaning came from. The server decides which of these a client may claim.
 export const MEANING_SOURCES = ["you", "catalogue", "google", "model"];
 const placeholderPrompt = (e) =>
@@ -103,12 +113,24 @@ export function openCollection(path) {
         update(previous);
         return previous;
       }
+      const prompt = clean(input.prompt) || meaning;
+      const scenarioFr = clean(input.scenarioFr),
+        example = clean(input.example),
+        context = clean(input.context);
       const entry = {
         id: randomUUID(),
         french,
         meaning,
-        prompt: clean(input.prompt) || meaning,
-        context: clean(input.context),
+        prompt,
+        context,
+        scenarioFr,
+        example,
+        readAloud: input.readAloud === true,
+        category: validCategory(input.category),
+        // A hand-written pack entry already has everything the model would write.
+        ...(!placeholderPrompt({ prompt, meaning }) && scenarioFr && example && context
+          ? { enrichedWith: "pack" }
+          : {}),
         variants: Array.isArray(input.variants)
           ? input.variants
               .map((x) => clean(x, 250))
@@ -150,6 +172,13 @@ export function openCollection(path) {
         meaning,
         prompt: clean(input.prompt) || meaning,
         context: clean(input.context),
+        ...Object.fromEntries(
+          ["scenarioFr", "example"]
+            .filter((k) => typeof input[k] === "string")
+            .map((k) => [k, clean(input[k])]),
+        ),
+        ...(typeof input.readAloud === "boolean" ? { readAloud: input.readAloud } : {}),
+        ...(validCategory(input.category) ? { category: validCategory(input.category) } : {}),
         variants: Array.isArray(input.variants)
           ? input.variants
               .map((x) => clean(x, 250))
@@ -178,6 +207,8 @@ export function openCollection(path) {
       const placeholder = placeholderPrompt(current);
       Object.assign(current, {
         context: current.context || clean(input.context),
+        scenarioFr: current.scenarioFr || clean(input.scenarioFr),
+        example: current.example || clean(input.example),
         prompt: placeholder && prompt ? prompt : current.prompt,
         variants: [
           ...new Map(
