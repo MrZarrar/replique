@@ -18,7 +18,7 @@ const audioHtml =
   '<div class="play">{{#Audio}}{{Audio}}{{/Audio}}{{^Audio}}{{tts fr_FR:French}}{{/Audio}}</div>';
 // A tap-to-play button. Anki plays [sound:] tags by itself, so this card uses the bare file name
 // and plays it only on a tap, with the system's French voice when there is no recording.
-const tapToPlay =
+export const tapToPlay =
   '<button type="button" class="say" data-file="{{AudioFile}}" data-text="{{text:French}}" ' +
   "onclick=\"(function(b){var f=b.getAttribute('data-file');if(f){new Audio(f).play();}" +
   "else{var u=new SpeechSynthesisUtterance(b.getAttribute('data-text'));u.lang='fr-FR';speechSynthesis.speak(u);}})(this)\">" +

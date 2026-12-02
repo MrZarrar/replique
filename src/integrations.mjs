@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { validCategory } from "./store.mjs";
-import { ensureV2Model, v2Model } from "./anki-v2.mjs";
+import { ensureV2Model, tapToPlay, v2Css, v2Model } from "./anki-v2.mjs";
 export const frenchBookId = "019afe8d-e000-7cc0-87c7-94e3a18ba77a";
 // Noctis writes the settings entry; Réplique writes the status entry. Both are archived and managed.
 export const settingsEntryId = "019afe8d-e000-7cc0-87c7-94e3a18ba77b";
@@ -19,6 +19,7 @@ const fields = [
   "Prompt",
   "Context",
   "Examples",
+  "AudioFile",
 ];
 const escape = (value) =>
   String(value ?? "").replace(
@@ -31,13 +32,13 @@ const escape = (value) =>
 const templates = [
   {
     Name: "Understand French",
-    Front: "{{French}}",
+    Front: "{{French}}<div>" + tapToPlay + "</div>",
     Back: '{{FrontSide}}<hr id="answer">{{Meaning}}<p>{{Context}}</p>{{Examples}}',
   },
   {
     Name: "Use French",
     Front: "{{Prompt}}",
-    Back: '{{FrontSide}}<hr id="answer">{{French}}<p>{{Meaning}}</p>{{Examples}}',
+    Back: '{{FrontSide}}<hr id="answer">{{French}}<div>' + tapToPlay + '</div><p>{{Meaning}}</p>{{Examples}}',
   },
 ];
 export const defaultCategory = "4 Mined::Chats";
@@ -67,6 +68,57 @@ async function shareParentOptions(rpc, parent, child) {
       await rpc("setDeckConfigId", { decks: [child], configId: from.id });
   } catch {}
 }
+// The audio file name carries a hash of the French, so audio is made once and again only after an edit.
+function audioFileFor(entry) {
+  return (
+    "replique-" +
+    entry.id +
+    "-" +
+    createHash("sha256").update(entry.french).digest("hex").slice(0, 8) +
+    ".mp3"
+  );
+}
+async function storeAudio(rpc, entry, speak) {
+  if (!speak) return false;
+  try {
+    await rpc("storeMediaFile", {
+      filename: audioFileFor(entry),
+      data: (await speak(entry.french)).toString("base64"),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+// Notes made before audio existed (Palace French v1) keep their review history: the note type gains an
+// AudioFile field and a tap-to-play button instead of the notes being converted. Done once per connection.
+const v1Prepared = new WeakSet();
+async function prepareV1(rpc) {
+  if (v1Prepared.has(rpc)) return;
+  v1Prepared.add(rpc);
+  try {
+    const names = (await rpc("modelFieldNames", { modelName: model })) ?? fields;
+    if (!names.includes("AudioFile"))
+      await rpc("modelFieldAdd", { modelName: model, fieldName: "AudioFile", index: names.length });
+    await rpc("updateModelTemplates", {
+      model: {
+        name: model,
+        templates: Object.fromEntries(templates.map((t) => [t.Name, { Front: t.Front, Back: t.Back }])),
+      },
+    });
+    await rpc("updateModelStyling", {
+      model: {
+        name: model,
+        css:
+          ".card {font-family: sans-serif; font-size: 22px; text-align: center;} small {opacity:.8;} " +
+          v2Css
+            .split(/\r?\n/u)
+            .filter((l) => l.startsWith(".say"))
+            .join(" "),
+      },
+    });
+  } catch {}
+}
 // New notes use the Réplique v2 model. Notes already on Palace French v1 keep updating there.
 export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
   const old = await rpc("findNotes", {
@@ -78,8 +130,13 @@ export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
     );
   if (old.length) {
     await rpc("createDeck", { deck });
+    await prepareV1(rpc);
+    const [info] = (await rpc("notesInfo", { notes: [old[0]] })) ?? [];
+    const file = audioFileFor(entry);
+    const AudioFile =
+      info?.fields?.AudioFile?.value === file || (await storeAudio(rpc, entry, speak)) ? file : "";
     await rpc("updateNoteFields", {
-      note: { id: old[0], fields: v1Fields(entry) },
+      note: { id: old[0], fields: { ...v1Fields(entry), AudioFile } },
     });
     return old[0];
   }
@@ -94,13 +151,7 @@ export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
     throw new Error(
       "Multiple Anki notes match this phrase. Resolve the duplicate and retry.",
     );
-  // The file name carries a hash of the French, so audio is made once and again only after an edit.
-  const file =
-    "replique-" +
-    entry.id +
-    "-" +
-    createHash("sha256").update(entry.french).digest("hex").slice(0, 8) +
-    ".mp3";
+  const file = audioFileFor(entry);
   const tag = "[sound:" + file + "]";
   let Audio = "";
   if (matches.length) {
@@ -108,14 +159,7 @@ export async function syncAnki(entry, rpc, deck = "Réplique", speak = null) {
     if (info?.fields?.Audio?.value === tag) Audio = tag;
   }
   // Audio is a bonus. Without it the card falls back to Anki's own text to speech.
-  if (!Audio && speak)
-    try {
-      await rpc("storeMediaFile", {
-        filename: file,
-        data: (await speak(entry.french)).toString("base64"),
-      });
-      Audio = tag;
-    } catch {}
+  if (!Audio && (await storeAudio(rpc, entry, speak))) Audio = tag;
   const fields = {
     ReplId: entry.id,
     French: escape(entry.french),

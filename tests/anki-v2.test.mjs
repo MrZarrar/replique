@@ -133,8 +133,13 @@ test("a note already on the v1 model keeps updating there and is never moved", a
   assert.equal(update.params.note.id, 71);
   assert.equal(update.params.note.fields.PalaceId, entry.id);
   const names = calls.map((c) => c.action);
-  for (const never of ["addNote", "createModel", "changeDeck", "storeMediaFile"])
+  for (const never of ["addNote", "createModel", "changeDeck"])
     assert.ok(!names.includes(never), never);
+  // Old notes keep their history but gain recorded audio and a tap-to-play button.
+  assert.ok(names.includes("storeMediaFile"));
+  assert.match(update.params.note.fields.AudioFile, /^replique-.+\.mp3$/u);
+  const templates = calls.find((c) => c.action === "updateModelTemplates").params.model.templates;
+  assert.match(templates["Understand French"].Front, /data-file="\{\{AudioFile\}\}"/u);
 });
 
 test("audio is stored once and made again only when the French changes", async () => {
